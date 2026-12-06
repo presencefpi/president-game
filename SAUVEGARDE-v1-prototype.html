@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Président · prototype du monde ouvert</title>
+<style>
+:root{--bg:#0d1224;--ink:#f3efe4;--gold:#f2b134;--panel:rgba(13,18,36,.94);--line:rgba(243,239,228,.18);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:8px;right:8px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px}
+.stat b{color:var(--gold);font-weight:700}
+#hint{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);font-size:12px;opacity:.7;max-width:46%}
+#enter{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);display:none;background:var(--gold);color:#1a1405;border:0;border-radius:10px;padding:12px 20px;font:700 17px Georgia,serif}
+#stick{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);width:120px;height:120px;border-radius:50%;border:2px solid var(--line);background:rgba(13,18,36,.5)}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:var(--gold);opacity:.85}
+#panel{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,20,.6)}
+#card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;width:min(420px,calc(100% - 32px))}
+#card h2{margin:0 0 6px;font-size:24px}
+#card p{margin:0 0 14px;line-height:1.45;opacity:.85}
+#card button{display:block;width:100%;margin-top:8px;padding:12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px Georgia,serif;text-align:left}
+#card button.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+#msg{min-height:20px;margin-top:10px;color:var(--gold);font-size:14px}
+#auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10;padding:16px;box-sizing:border-box}
+#acard{width:min(400px,100%)}
+#acard h1{margin:0 0 6px;font-size:30px}
+#acard p{margin:0 0 18px;opacity:.8;line-height:1.4}
+#acard input{display:block;width:100%;box-sizing:border-box;margin-bottom:10px;padding:13px;border-radius:8px;border:1px solid var(--line);background:rgba(243,239,228,.06);color:var(--ink);font:16px Georgia,serif;-webkit-user-select:text;user-select:text}
+#acard button{display:block;width:100%;margin-top:8px;padding:13px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);font:16px Georgia,serif}
+#acard button.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+#amsg{min-height:20px;margin-top:10px;color:var(--gold);font-size:14px}
+</style>
+</head>
+<body>
+<div id="hud">
+  <div class="stat">Fortune <b id="cash">50</b> M€</div>
+  <div class="stat">Santé <b id="hp">70</b>%</div>
+  <div class="stat">Énergie <b id="en">60</b>%</div>
+  <div class="stat"><b id="clock">09:00</b></div>
+  <div class="stat">Président <b id="who"></b></div>
+</div>
+<div id="hint">Déplace-toi avec le joystick ou ZQSD / flèches. Glisse sur l’écran pour tourner la caméra.</div>
+<button id="enter">Entrer</button>
+<div id="stick"><div id="knob"></div></div>
+<div id="auth"><div id="acard">
+  <h1>Prends la présidence</h1>
+  <p id="asub">Crée ton compte pour commencer ta carrière de président.</p>
+  <input id="f-name" placeholder="Nom du président" autocomplete="nickname">
+  <input id="f-mail" type="email" placeholder="Adresse e-mail" autocomplete="email">
+  <input id="f-pass" type="password" placeholder="Mot de passe (6 caractères minimum)" autocomplete="current-password">
+  <button id="abtn" class="main">Créer mon compte</button>
+  <button id="aalt" style="display:none">Utiliser un autre compte</button>
+  <div id="amsg"></div>
+</div></div>
+<div id="panel"><div id="card"><h2 id="pt"></h2><p id="pd"></p><div id="pa"></div><div id="msg"></div><button id="close">Sortir</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function startGame(){
+var S={cash:50,hp:70,en:60,min:9*60};
+var renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+document.body.appendChild(renderer.domElement);
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8fc3e8);
+scene.fog=new THREE.Fog(0x8fc3e8,60,170);
+var camera=new THREE.PerspectiveCamera(60,1,0.1,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x4a6a3a,0.9));
+var sun=new THREE.DirectionalLight(0xfff1d0,0.8);sun.position.set(40,80,30);scene.add(sun);
+
+function box(w,h,d,c){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c}));}
+var ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:0x5f9a4c}));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+var road=new THREE.MeshLambertMaterial({color:0x3a3d46});
+[[160,10,0,0],[10,160,0,0]].forEach(function(r){var m=new THREE.Mesh(new THREE.PlaneGeometry(r[0],r[1]),road);m.rotation.x=-Math.PI/2;m.position.set(r[2],0.02,r[3]);scene.add(m);});
+
+function label(text){
+  var c=document.createElement('canvas');c.width=512;c.height=128;var g=c.getContext('2d');
+  g.fillStyle='rgba(13,18,36,.88)';g.fillRect(0,0,512,128);
+  g.strokeStyle='#f2b134';g.lineWidth=6;g.strokeRect(3,3,506,122);
+  g.fillStyle='#f3efe4';g.font='bold 54px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,66);
+  var s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));
+  s.scale.set(12,3,1);return s;
+}
+
+var P=[
+ {id:'maison',name:'Maison',x:-34,z:-28,w:14,d:12,h:8,c:0xe3d3b0,
+  d:'Ta villa. Ici tu te reposes et tu retrouves ta famille.',
+  a:[['Dormir jusqu’au matin',function(){S.en=100;S.min=7*60+(S.min>7*60?24*60:0);return 'Tu as bien dormi. Énergie au maximum.';}]]},
+ {id:'stade',name:'Stade',x:36,z:-34,w:30,d:24,h:12,c:0xc9463d,
+  d:'Le stade de ton club. Les matchs jouables arriveront ici.',
+  a:[['Visiter les tribunes',function(){S.en=Math.max(0,S.en-5);return 'Les supporters t’ont reconnu. Match jouable : prochaine étape.';}]]},
+ {id:'hopital',name:'Hôpital',x:-36,z:30,w:20,d:16,h:12,c:0xf4f6f8,
+  d:'Prends soin de ta santé : un président épuisé prend de mauvaises décisions.',
+  a:[['Se faire soigner (−0,2 M€)',function(){if(S.cash<0.2)return 'Fonds insuffisants.';S.cash=+(S.cash-0.2).toFixed(1);S.hp=100;return 'Soigné. Santé au maximum.';}]]},
+ {id:'concession',name:'Concession',x:36,z:30,w:22,d:14,h:7,c:0x3e7bd1,
+  d:'Voitures de luxe pour le président. Les modèles arriveront bientôt.',
+  a:[['Acheter une berline (−3 M€)',function(){if(S.cash<3)return 'Fonds insuffisants.';S.cash=+(S.cash-3).toFixed(1);return 'Berline achetée. Elle t’attend au garage.';}]]},
+ {id:'garage',name:'Garage',x:0,z:46,w:16,d:12,h:6,c:0x6b6f7a,
+  d:'Entretien et rangement de tes véhicules.',
+  a:[['Entretenir ma voiture (−0,1 M€)',function(){if(S.cash<0.1)return 'Fonds insuffisants.';S.cash=+(S.cash-0.1).toFixed(1);return 'Voiture révisée.';}]]}
+];
+P.forEach(function(p){
+  var b=box(p.w,p.h,p.d,p.c);b.position.set(p.x,p.h/2,p.z);scene.add(b);
+  var r=box(p.w+1,0.8,p.d+1,0x2a2f3d);r.position.set(p.x,p.h+0.4,p.z);scene.add(r);
+  var l=label(p.name);l.position.set(p.x,p.h+4,p.z);scene.add(l);
+  p.door={x:p.x,z:p.z+p.d/2+3};
+  var ring=new THREE.Mesh(new THREE.RingGeometry(1.4,2,32),new THREE.MeshBasicMaterial({color:0xf2b134,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2;ring.position.set(p.door.x,0.06,p.door.z);scene.add(ring);
+});
+
+// arbres
+var trunk=new THREE.MeshLambertMaterial({color:0x6a4a2a}),leaf=new THREE.MeshLambertMaterial({color:0x2f6b35});
+for(var i=0;i<70;i++){
+  var x=(Math.random()-.5)*180,z=(Math.random()-.5)*180;
+  if(Math.abs(x)<9||Math.abs(z)<9)continue;
+  var ok=true;P.forEach(function(p){if(Math.abs(x-p.x)<p.w/2+6&&Math.abs(z-p.z)<p.d/2+6)ok=false;});
+  if(!ok)continue;
+  var t=new THREE.Mesh(new THREE.CylinderGeometry(.3,.4,2.5,6),trunk);t.position.set(x,1.25,z);scene.add(t);
+  var f=new THREE.Mesh(new THREE.ConeGeometry(1.8,4.5,7),leaf);f.position.set(x,4.5,z);scene.add(f);
+}
+
+// joueur
+var player=new THREE.Group();
+var body=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,1.8,12),new THREE.MeshLambertMaterial({color:0x1d2a4d}));body.position.y=1.2;player.add(body);
+var head=new THREE.Mesh(new THREE.SphereGeometry(.5,12,12),new THREE.MeshLambertMaterial({color:0xe8b894}));head.position.y=2.6;player.add(head);
+var nose=box(.2,.2,.4,0xe8b894);nose.position.set(0,2.6,.5);player.add(nose);
+player.position.set(0,0,10);scene.add(player);
+
+// contrôles
+var keys={},yaw=0,joy={x:0,y:0};
+addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')tryEnter();});
+addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+var stick=document.getElementById('stick'),knob=document.getElementById('knob'),sid=null;
+function sm(e){var r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60),m=Math.hypot(dx,dy),k=Math.min(m,50)/(m||1);dx*=k;dy*=k;joy.x=dx/50;joy.y=dy/50;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
+stick.addEventListener('pointerdown',function(e){sid=e.pointerId;stick.setPointerCapture(sid);sm(e);});
+stick.addEventListener('pointermove',function(e){if(e.pointerId===sid)sm(e);});
+function se(e){if(e.pointerId===sid){sid=null;joy.x=joy.y=0;knob.style.transform='';}}
+stick.addEventListener('pointerup',se);stick.addEventListener('pointercancel',se);
+var drag=null;
+renderer.domElement.addEventListener('pointerdown',function(e){drag=e.clientX;});
+addEventListener('pointermove',function(e){if(drag!==null&&e.target===renderer.domElement){yaw-=(e.clientX-drag)*0.006;drag=e.clientX;}});
+addEventListener('pointerup',function(){drag=null;});
+
+// panneau
+var panel=document.getElementById('panel'),open=null,enterBtn=document.getElementById('enter');
+function $(i){return document.getElementById(i);}
+function hud(){$('cash').textContent=S.cash;$('hp').textContent=S.hp;$('en').textContent=S.en;var m=Math.floor(S.min)%1440;$('clock').textContent=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);}
+function show(p){
+  open=p;$('pt').textContent=p.name;$('pd').textContent=p.d;$('msg').textContent='';
+  var pa=$('pa');pa.innerHTML='';
+  p.a.forEach(function(a,i){var b=document.createElement('button');b.className='main';b.textContent=a[0];b.onclick=function(){$('msg').textContent=a[1]();hud();};pa.appendChild(b);});
+  panel.style.display='flex';
+}
+$('close').onclick=function(){open=null;panel.style.display='none';};
+var near=null;
+function tryEnter(){if(near&&!open)show(near);}
+enterBtn.onclick=tryEnter;
+
+// boucle
+var last=performance.now();
+function loop(now){
+  var dt=Math.min((now-last)/1000,0.05);last=now;
+  if(!open){
+    var f=(keys['z']||keys['w']||keys['arrowup']?1:0)-(keys['s']||keys['arrowdown']?1:0)-joy.y;
+    var s=(keys['d']||keys['arrowright']?1:0)-(keys['q']||keys['a']||keys['arrowleft']?1:0)+joy.x;
+    var mx=-Math.sin(yaw)*f+Math.cos(yaw)*s,mz=-Math.cos(yaw)*f-Math.sin(yaw)*s,m=Math.hypot(mx,mz);
+    if(m>0.05){
+      var k=Math.min(m,1)/m*9*dt;
+      player.position.x+=mx*k;player.position.z+=mz*k;
+      var ty=Math.atan2(mx,mz),dy=Math.atan2(Math.sin(ty-player.rotation.y),Math.cos(ty-player.rotation.y));
+      player.rotation.y+=dy*Math.min(1,dt*12);
+      S.min+=dt*2;
+    }
+    P.forEach(function(p){
+      var hx=p.w/2+.8,hz=p.d/2+.8,dx=player.position.x-p.x,dz=player.position.z-p.z;
+      if(Math.abs(dx)<hx&&Math.abs(dz)<hz){
+        if(hx-Math.abs(dx)<hz-Math.abs(dz))player.position.x=p.x+Math.sign(dx||1)*hx;else player.position.z=p.z+Math.sign(dz||1)*hz;
+      }
+    });
+    player.position.x=Math.max(-95,Math.min(95,player.position.x));
+    player.position.z=Math.max(-95,Math.min(95,player.position.z));
+    near=null;
+    P.forEach(function(p){if(Math.hypot(player.position.x-p.door.x,player.position.z-p.door.z)<5)near=p;});
+    enterBtn.style.display=near?'block':'none';
+    if(near)enterBtn.textContent='Entrer · '+near.name+' (E)';
+    hud();
+  }else enterBtn.style.display='none';
+  camera.position.set(player.position.x+Math.sin(yaw)*13,8,player.position.z+Math.cos(yaw)*13);
+  camera.lookAt(player.position.x,2,player.position.z);
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
+addEventListener('resize',resize);resize();hud();requestAnimationFrame(loop);
+}
+</script>
+<script>
+function A(i){return document.getElementById(i);}
+function fatal(t){var d=document.createElement('div');d.style.cssText='position:fixed;left:16px;right:16px;top:40%;z-index:20;background:#13193a;border:1px solid #f2b134;border-radius:10px;padding:16px;color:#f3efe4;font:16px Georgia,serif';d.textContent=t;document.body.appendChild(d);}
+function ensureThree(cb){
+  if(window.THREE){cb();return;}
+  var s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js';
+  s.onload=cb;
+  s.onerror=function(){start2D();return;fatal('Impossible de charger le moteur 3D. Vérifie ta connexion puis recharge la page.');};
+  document.head.appendChild(s);
+}
+async function sha(t){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+var acc=null;
+try{acc=JSON.parse(localStorage.getItem('fp_account')||'null');}catch(e){acc=null;}
+function launch(name){
+  A('auth').style.display='none';A('who').textContent=name;
+  ensureThree(function(){
+    try{startGame();}catch(e){start2D();return;fatal('La 3D ne peut pas démarrer sur cet appareil (WebGL indisponible ou bloqué). Détail : '+(e&&e.message?e.message:e));}
+  });
+}
+function mode(){
+  if(acc){
+    A('asub').textContent='Content de te revoir, '+acc.name+'. Entre ton mot de passe.';
+    A('f-name').style.display='none';A('f-mail').style.display='none';
+    A('abtn').textContent='Se connecter';A('aalt').style.display='block';
+  }
+}
+A('aalt').onclick=function(){acc=null;try{localStorage.removeItem('fp_account');}catch(e){}
+  A('asub').textContent='Crée ton compte pour commencer ta carrière de président.';
+  A('f-name').style.display='block';A('f-mail').style.display='block';
+  A('abtn').textContent='Créer mon compte';A('aalt').style.display='none';A('amsg').textContent='';};
+A('abtn').onclick=async function(){
+  var pass=A('f-pass').value;
+  try{
+    if(acc){
+      if((await sha(pass))!==acc.h){A('amsg').textContent='Mot de passe incorrect.';return;}
+      launch(acc.name);return;
+    }
+    var name=A('f-name').value.trim(),mail=A('f-mail').value.trim();
+    if(name.length<2){A('amsg').textContent='Entre un nom de président (2 lettres minimum).';return;}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){A('amsg').textContent='Adresse e-mail invalide.';return;}
+    if(pass.length<6){A('amsg').textContent='Le mot de passe doit faire 6 caractères minimum.';return;}
+    acc={name:name,mail:mail,h:await sha(pass)};
+    try{localStorage.setItem('fp_account',JSON.stringify(acc));}catch(e){}
+    launch(name);
+  }catch(e){A('amsg').textContent='Erreur : '+(e&&e.message?e.message:e);}
+};
+function start2D(){
+  var S={cash:50,hp:70,en:60,min:540};
+  var cv=document.createElement('canvas');document.body.appendChild(cv);var g=cv.getContext('2d'),W,H,dpr=Math.min(devicePixelRatio||1,2);
+  function rs(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';}
+  addEventListener('resize',rs);rs();
+  function pay(n,ok){return function(){if(S.cash<n)return 'Fonds insuffisants.';S.cash=+(S.cash-n).toFixed(1);ok();return null;};}
+  var P=[
+   {name:'Maison',x:-34,z:-28,w:14,d:12,c:'#e3d3b0',t:'Ta villa. Ici tu te reposes et tu retrouves ta famille.',a:[['Dormir jusqu’au matin',function(){S.en=100;S.min=420;return 'Tu as bien dormi. Énergie au maximum.';}]]},
+   {name:'Stade',x:36,z:-34,w:30,d:24,c:'#c9463d',t:'Le stade de ton club. Les matchs jouables arriveront ici.',a:[['Visiter les tribunes',function(){S.en=Math.max(0,S.en-5);return 'Les supporters t’ont reconnu. Match jouable : prochaine étape.';}]]},
+   {name:'Hôpital',x:-36,z:30,w:20,d:16,c:'#f4f6f8',t:'Prends soin de ta santé : un président épuisé prend de mauvaises décisions.',a:[['Se faire soigner (−0,2 M€)',function(){var r=pay(0.2,function(){S.hp=100;})();return r||'Soigné. Santé au maximum.';}]]},
+   {name:'Concession',x:36,z:30,w:22,d:14,c:'#3e7bd1',t:'Voitures de luxe pour le président. Les modèles arriveront bientôt.',a:[['Acheter une berline (−3 M€)',function(){var r=pay(3,function(){})();return r||'Berline achetée. Elle t’attend au garage.';}]]},
+   {name:'Garage',x:0,z:46,w:16,d:12,c:'#6b6f7a',t:'Entretien et rangement de tes véhicules.',a:[['Entretenir ma voiture (−0,1 M€)',function(){var r=pay(0.1,function(){})();return r||'Voiture révisée.';}]]}
+  ];
+  P.forEach(function(p){p.dx=p.x;p.dz=p.z+p.d/2+3;});
+  var tr=[],sd=7;function rnd(){sd=(sd*16807)%2147483647;return sd/2147483647;}
+  for(var i=0;i<70;i++){var x=(rnd()-.5)*190,z=(rnd()-.5)*190,ok=Math.abs(x)>9&&Math.abs(z)>9;P.forEach(function(p){if(Math.abs(x-p.x)<p.w/2+6&&Math.abs(z-p.z)<p.d/2+6)ok=false;});if(ok)tr.push([x,z]);}
+  var pl={x:0,z:10,a:0},keys={},joy={x:0,y:0},open=null,near=null,panel=A('panel'),eb=A('enter'),stick=A('stick'),knob=A('knob'),sid=null;
+  addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e'&&near&&!open)show(near);});
+  addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+  function sm(e){var r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+60),dy=e.clientY-(r.top+60),m=Math.hypot(dx,dy),k=Math.min(m,50)/(m||1);dx*=k;dy*=k;joy.x=dx/50;joy.y=dy/50;knob.style.transform='translate('+dx+'px,'+dy+'px)';}
+  stick.addEventListener('pointerdown',function(e){sid=e.pointerId;try{stick.setPointerCapture(sid);}catch(_){}sm(e);});
+  stick.addEventListener('pointermove',function(e){if(e.pointerId===sid)sm(e);});
+  function se(e){if(e.pointerId===sid){sid=null;joy.x=joy.y=0;knob.style.transform='';}}
+  stick.addEventListener('pointerup',se);stick.addEventListener('pointercancel',se);
+  function hud(){A('cash').textContent=S.cash;A('hp').textContent=S.hp;A('en').textContent=S.en;var m=Math.floor(S.min)%1440;A('clock').textContent=('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);}
+  function show(p){open=p;A('pt').textContent=p.name;A('pd').textContent=p.t;A('msg').textContent='';var pa=A('pa');pa.innerHTML='';
+    p.a.forEach(function(a){var b=document.createElement('button');b.className='main';b.textContent=a[0];b.onclick=function(){A('msg').textContent=a[1]();hud();};pa.appendChild(b);});panel.style.display='flex';}
+  A('close').onclick=function(){open=null;panel.style.display='none';};
+  eb.onclick=function(){if(near&&!open)show(near);};
+  var Z=9,last=performance.now();
+  function loop(now){
+    var dt=Math.min((now-last)/1000,0.05);last=now;
+    if(!open){
+      var mx=(keys['d']||keys['arrowright']?1:0)-(keys['q']||keys['a']||keys['arrowleft']?1:0)+joy.x,mz=(keys['s']||keys['arrowdown']?1:0)-(keys['z']||keys['w']||keys['arrowup']?1:0)+joy.y,m=Math.hypot(mx,mz);
+      if(m>0.05){var k=Math.min(m,1)/m*9*dt;pl.x+=mx*k;pl.z+=mz*k;pl.a=Math.atan2(mz,mx);S.min+=dt*2;}
+      P.forEach(function(p){var hx=p.w/2+.8,hz=p.d/2+.8,dx=pl.x-p.x,dz=pl.z-p.z;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz))pl.x=p.x+Math.sign(dx||1)*hx;else pl.z=p.z+Math.sign(dz||1)*hz;}});
+      pl.x=Math.max(-95,Math.min(95,pl.x));pl.z=Math.max(-95,Math.min(95,pl.z));
+      near=null;P.forEach(function(p){if(Math.hypot(pl.x-p.dx,pl.z-p.dz)<5)near=p;});
+      eb.style.display=near?'block':'none';if(near)eb.textContent='Entrer · '+near.name+' (E)';hud();
+    }else eb.style.display='none';
+    g.setTransform(dpr,0,0,dpr,0,0);
+    function X(x){return (x-pl.x)*Z+W/2;}function Y(z){return (z-pl.z)*Z+H/2;}
+    g.fillStyle='#5f9a4c';g.fillRect(0,0,W,H);
+    g.fillStyle='#3a3d46';g.fillRect(X(-100),Y(-5),200*Z,10*Z);g.fillRect(X(-5),Y(-100),10*Z,200*Z);
+    g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X(-100)-4,Y(-100)-4,4,200*Z);
+    tr.forEach(function(t){g.fillStyle='#2f6b35';g.beginPath();g.arc(X(t[0]),Y(t[1]),2.2*Z,0,7);g.fill();});
+    P.forEach(function(p){
+      g.fillStyle='#f2b134';g.beginPath();g.arc(X(p.dx),Y(p.dz),1.8*Z,0,7);g.fill();g.fillStyle='#5f9a4c';g.beginPath();g.arc(X(p.dx),Y(p.dz),1.2*Z,0,7);g.fill();
+      g.fillStyle='rgba(0,0,0,.3)';g.fillRect(X(p.x-p.w/2)+4,Y(p.z-p.d/2)+4,p.w*Z,p.d*Z);
+      g.fillStyle=p.c;g.fillRect(X(p.x-p.w/2),Y(p.z-p.d/2),p.w*Z,p.d*Z);
+      g.strokeStyle='#2a2f3d';g.lineWidth=3;g.strokeRect(X(p.x-p.w/2),Y(p.z-p.d/2),p.w*Z,p.d*Z);
+      g.font='bold 15px Georgia';g.textAlign='center';g.textBaseline='middle';var tw=g.measureText(p.name).width+16;
+      g.fillStyle='rgba(13,18,36,.9)';g.fillRect(X(p.x)-tw/2,Y(p.z)-13,tw,26);g.fillStyle='#f3efe4';g.fillText(p.name,X(p.x),Y(p.z));
+    });
+    g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(X(pl.x),Y(pl.z)+8,10,5,0,0,7);g.fill();
+    g.fillStyle='#1d2a4d';g.beginPath();g.arc(X(pl.x),Y(pl.z),11,0,7);g.fill();
+    g.fillStyle='#e8b894';g.beginPath();g.arc(X(pl.x)+Math.cos(pl.a)*5,Y(pl.z)+Math.sin(pl.a)*5,6,0,7);g.fill();
+    requestAnimationFrame(loop);
+  }
+  hud();requestAnimationFrame(loop);
+}
+mode();
+</script>
+</body>
+</html>
