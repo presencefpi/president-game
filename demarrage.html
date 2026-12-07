@@ -1,1 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Président · Nouvelle partie</title>
+<style>
+:root{--bg:#0d1224;--ink:#f3efe4;--card:#161d38;--line:#2c3558;--gold:#f2b134;--ok:#4cc38a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f3ea;--ink:#1a1a1a;--card:#fff;--line:#d8d2c2;color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Georgia,"Times New Roman",serif}
+#app{max-width:520px;margin:0 auto;padding:16px 16px 170px}
+h1{font-size:30px;margin:6px 0 10px}h3{margin:20px 0 6px;font-size:19px}
+p{margin:8px 0}.mut{opacity:.7;font-size:15px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 10px);z-index:5}
+#bar>*{max-width:520px;margin-left:auto;margin-right:auto}
+.inf{font-size:15px;margin-bottom:6px}
+.btn{display:block;width:100%;padding:17px;border-radius:14px;border:0;background:var(--gold);color:#1a1405;font:700 19px Georgia,serif}
+.btn.dis{opacity:.4}
+.sw{display:inline-block;width:46px;height:46px;border-radius:50%;border:3px solid transparent;margin:4px}
+.sw.on{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+input,select{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:18px Georgia,serif;margin:6px 0}
+.chip{display:inline-block;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);margin:4px 4px 4px 0;font-size:18px}
+.chip.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+.item{display:flex;justify-content:space-between;gap:10px;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:7px 0}
+.item.on{border-color:var(--ok);background:rgba(76,195,138,.16)}
+.item small{display:block;opacity:.7;font-size:14px}
+.price{color:var(--gold);white-space:nowrap;font-weight:700}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+canvas{background:var(--card);border-radius:14px;border:1px solid var(--line)}
+.th{width:72px;flex:none}
+.fade{opacity:0;animation:f 1s forwards}
+@keyframes f{to{opacity:1}}
+.news{border:2px solid var(--ink);padding:14px;margin:14px 0;font-size:22px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;border-bottom:1px solid var(--line)}tr.me td{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar"></div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s);},app=$('#app');
+var seed=(Date.now()%2147483646)+1;function R(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+function P(a){return a[Math.floor(R()*a.length)];}
+function f2(n){return (Math.round(n*100)/100).toString().replace('.',',');}
+var FUND=12;
+var G={pres:{name:'',skin:'#e8b894',suit:'#1d2a4d',tie:'#c9463d'},club:{name:'',city:'',nick:'',c1:'#c9463d',c2:'#f3efe4',pat:'stripes',shape:'shield',sym:'⚽'},stad:null,bus:null,coach:null,staff:[],squad:[]};
+var STADS=[{id:'s1',n:'Terrain municipal',cap:1200,p:0.8},{id:'s2',n:'Petit stade',cap:2500,p:1.8},{id:'s3',n:'Stade régional',cap:4000,p:3.5}];
+var BUS=[{id:'b1',n:'Minibus 18 places',p:0.12},{id:'b2',n:'Autocar d’occasion',p:0.4}];
+var COACH=[{id:'c1',n:'Mateo Ibarra',d:'Offensif · note 60',p:0.15},{id:'c2',n:'Jack Hartley',d:'Équilibré · note 68',p:0.3},{id:'c3',n:'Luca Ferraro',d:'Défensif · note 75',p:0.5}];
+var STAFF=[{id:'t1',n:'Entraîneur adjoint',p:0.05},{id:'t2',n:'Préparateur physique',p:0.05},{id:'t3',n:'Médecin du club',p:0.06},{id:'t4',n:'Recruteur',p:0.04},{id:'t5',n:'Analyste vidéo',p:0.04}];
+var FN=['Mateo','Iker','Diego','Sergio','Liam','Jack','Harry','Callum','Luca','Matteo','Andrea','Nico','Lukas','Jonas','Felix','Max','Hugo','Théo','Maxime'];
+var LN=['Ibarra','Valdés','Moreno','Ortega','Bennett','Hartley','Fenwick','Rossi','Ferraro','Conti','Keller','Brandt','Vogel','Moulin','Duval','Costa','Lindqvist','Navarro','Whitlock','Bellini'];
+var MARKET=(function(){var m=[],i=0;[['GK',5],['DF',12],['MF',11],['FW',8]].forEach(function(q){for(var k=0;k<q[1];k++){var o=50+Math.floor(R()*17);m.push({id:'p'+(i++),pos:q[0],n:P(FN)+' '+P(LN),age:18+Math.floor(R()*17),o:o,p:Math.round((0.05+(o-50)*0.03)*100)/100});}});
+for(var j=0;j<12;j++){var o2=42+Math.floor(R()*13),pt=Math.min(90,o2+8+Math.floor(R()*20));m.push({id:'y'+j,y:1,pos:P(['GK','DF','DF','MF','MF','FW']),n:P(FN)+' '+P(LN),age:16+Math.floor(R()*4),o:o2,pot:pt,p:Math.round((0.03+(o2-42)*0.007+Math.max(0,pt-65)*0.004)*100)/100});}return m;})();
+var ES=['Atlético','Deportivo','Unión','Racing','Sporting'],ESP=['Sierra Norte','Valle Verde','Puerto Sol','Costa Dorada','Monte Azul','Vega Alta'];
+var EN=['Rovers','United','Athletic','Town','Wanderers'],ENP=['Northbridge','Eastfield','Oakham','Redcliffe','Westbury','Stonehaven'];
+var IT=['Virtus','Unione','Calcio','Sporting'],ITP=['Montefiore','Borgo Alto','Lido Azzurro','Valdoro','Castelrosso'];
+var DE=['SV','FC','Union','Eintracht'],DEP=['Nordhafen','Grünau','Eisenberg','Rotenbach','Sonnenfeld'];
+function nm(){var s=Math.floor(R()*4);return s===0?P(ES)+' '+P(ESP):s===1?P(ENP)+' '+P(EN):s===2?P(IT)+' '+P(ITP):P(DE)+' '+P(DEP);}
+var RIV=(function(){var a=[];while(a.length<19){var n=nm();if(a.indexOf(n)<0)a.push(n);}return a;})();
+var SK=['#f5d0b0','#e8b894','#c68e65','#8d5a3b','#5a3825'],SU=['#1d2a4d','#222','#5b2a3a','#2f4f3f','#6b6f7a'],TI=['#c9463d','#f2b134','#3e7bd1','#4cc38a','#f3efe4'];
+var CO=['#c9463d','#3e7bd1','#2f9e6b','#f2b134','#7a4fa3','#1d2a4d','#222222','#f3efe4'];
+var SYM=['⚽','⭐','🦁','👑','🦅','⚓','🔥','🐺'],SHP=[['shield','Écusson'],['round','Rond'],['diamond','Losange']],PAT=[['solid','Uni'],['stripes','Rayures'],['hoops','Cerceaux'],['half','Moitié']];
+var CITIES=['Valdoria','Port-Marenne','Sierra Nova','Montclair-sur-Mer','Alderbridge','Castelmar','Nordhaven','Solhaven','Rivière-Haute','Bellavista','Eisenbourg','San Lorenzo'],POOL=['🏟️ Stade d’entraînement','🏛️ Hôtel de ville','🏥 Hôpital central','✈️ Aéroport','🚉 Grande gare','⚓ Port'];
+function lmk(i){return ['⚖️ Palais de justice','🎓 Académie des jeunes',POOL[i%6],POOL[(i+3)%6]];}
+function citySel(cur){var i=CITIES.indexOf(cur);return '<select data-k="club.city"><option value="">🏙️ Choisis ta ville…</option>'+CITIES.map(function(c){return '<option'+(c===cur?' selected':'')+'>'+c+'</option>';}).join('')+'</select>'+(i>=0?'<p class="mut">Dans cette ville : '+lmk(i).join(' · ')+'</p>':'');}
+function fg(x,y,c,s){return '<g transform="translate('+x+','+y+') scale('+(s||1)+')"><circle cx="0" cy="-14" r="4.5" fill="#e0b090"/><rect x="-5" y="-9" width="10" height="14" rx="3" fill="'+c+'"/><rect x="-4" y="5" width="3.5" height="10" fill="#222"/><rect x=".5" y="5" width="3.5" height="10" fill="#222"/></g>';}
+var cr='',rn='';for(var q=0;q<44;q++)cr+='<circle cx="'+(8+q*4.3)+'" cy="'+(50+(q*7)%13)+'" r="2.2" fill="'+['#f2b134','#c9463d','#f3efe4'][q%3]+'"/>';for(q=0;q<14;q++)rn+='<path d="M'+(q*15+4)+' 5l-3 9" stroke="#8fa0c8" stroke-width=".8"/>';
+var SV={
+full:'<rect width="200" height="100" fill="#26407a"/><path d="M0 62Q100 30 200 62V100H0Z" fill="#8a93a8"/>'+cr+'<rect y="70" width="200" height="30" fill="#3f9a4a"/><rect x="10" y="8" width="4" height="30" fill="#ddd"/><circle cx="12" cy="8" r="4" fill="#ffe27a"/>',
+ruin:'<rect width="200" height="100" fill="#2c3046"/><path d="M0 62Q100 30 200 62V100H0Z" fill="#4a4f63"/><rect y="72" width="200" height="28" fill="#5d6b3e"/><path d="M20 72l3-10 3 10M60 74l3-12 3 12M150 73l3-9 3 9" stroke="#7a8a4a" fill="none"/><rect x="168" y="20" width="4" height="40" fill="#777" transform="rotate(25 170 40)"/><circle cx="188" cy="24" r="5" fill="#555"/>',
+sad:'<rect width="200" height="100" fill="#2c3046"/>'+rn+'<rect y="80" width="200" height="20" fill="#4a5a3a"/><rect x="60" y="62" width="80" height="6" fill="#6b4a2a"/><rect x="90" y="42" width="16" height="20" rx="3" fill="#c9463d"/><circle cx="100" cy="38" r="6" fill="#e0b090"/><rect x="92" y="34" width="16" height="5" rx="2" fill="#2a1c14"/><rect x="88" y="62" width="5" height="16" fill="#222"/><rect x="103" y="62" width="5" height="16" fill="#222"/><circle cx="140" cy="90" r="5" fill="#eee"/>',
+leave:'<rect width="200" height="100" fill="#26407a"/><rect y="78" width="200" height="22" fill="#4a5a3a"/><rect x="150" y="30" width="6" height="48" fill="#888"/><rect x="190" y="30" width="6" height="48" fill="#888"/><rect x="150" y="30" width="46" height="8" fill="#555"/><text x="173" y="36" font-size="6" text-anchor="middle" fill="#fff">DÉPART</text>'+fg(60,66,'#c9463d')+fg(95,66,'#c9463d')+fg(128,66,'#f2b134')+'<rect x="66" y="64" width="9" height="7" fill="#6b4a2a"/><rect x="101" y="64" width="9" height="7" fill="#6b4a2a"/>',
+youth:'<rect width="200" height="100" fill="#2c3046"/><rect y="80" width="200" height="20" fill="#4a5a3a"/><rect x="110" y="30" width="80" height="50" fill="#6b6f7a"/><rect x="110" y="30" width="80" height="10" fill="#444"/><text x="150" y="38" font-size="7" text-anchor="middle" fill="#f3efe4">ACADÉMIE</text><rect x="140" y="52" width="20" height="28" fill="#333"/><rect x="146" y="60" width="8" height="7" fill="#f2b134"/>'+fg(30,72,'#3e7bd1',.8)+fg(55,72,'#3e7bd1',.8)+fg(80,72,'#3e7bd1',.8)};
+function illSvg(k){return '<svg viewBox="0 0 200 100" style="width:100%;border-radius:12px;display:block;margin:10px 0">'+SV[k]+'</svg>';}
+function stadSvg(l){var w=20+l*10,x0=40-w/2;return '<svg viewBox="0 0 80 50" width="72" height="45"><rect width="80" height="50" rx="6" fill="#26407a"/><rect x="'+x0+'" y="18" width="'+w+'" height="'+(10+l*5)+'" fill="#8a93a8"/><rect x="'+(x0+4)+'" y="'+(22+l*2)+'" width="'+(w-8)+'" height="'+(6+l*2)+'" fill="#3f9a4a"/>'+(l>1?'<rect x="'+x0+'" y="14" width="'+w+'" height="5" fill="#c9463d"/>':'')+(l>2?'<rect x="'+(x0-4)+'" y="8" width="3" height="20" fill="#ddd"/><rect x="'+(x0+w+1)+'" y="8" width="3" height="20" fill="#ddd"/>':'')+'</svg>';}
+var IMG={full:'intro-1-stade-plein',ruin:'intro-2-stade-abandonne',sad:'intro-3-joueur-detresse',leave:'intro-4-joueurs-partent',youth:'intro-5-academie-fermee'};
+function wrap(src,svg,st){return '<img src="'+src+'" alt="" loading="lazy" style="'+st+'" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>'+svg+'</template>';}
+function ill(k){return wrap(IMG[k]+'.jpg',illSvg(k),'width:100%;border-radius:12px;display:block;margin:10px 0');}
+function stadImg(l){return wrap('stade-'+l+'.jpg',stadSvg(l),'width:72px;height:45px;object-fit:cover;border-radius:6px');}
+function sw(k,v,cur){return '<span class="sw'+(v===cur?' on':'')+'" data-a="set" data-k="'+k+'" data-v="'+v+'" style="background:'+v+'"></span>';}
+function chip(k,v,l,cur){return '<span class="chip'+(v===cur?' on':'')+'" data-a="set" data-k="'+k+'" data-v="'+v+'">'+l+'</span>';}
+function setBar(info,label,ok,fn){var b=$('#bar');b.innerHTML=(info?'<div class="inf">'+info+'</div>':'')+'<button class="btn'+(ok?'':' dis')+'" id="cta">'+label+'</button>';$('#cta').onclick=function(){if(ok)fn();};}
+function go(n){G.step=n;scrollTo(0,0);S[n]();}
+function rr(){var y=scrollY;S[G.step]();scrollTo(0,y);}
+function initials(){return (G.club.name||'FC').split(/\s+/).filter(Boolean).slice(0,3).map(function(w){return w[0].toUpperCase();}).join('');}
+function drawLogo(cv,s){var x=cv.getContext('2d'),k=s/120,c=G.club;x.clearRect(0,0,s,s);x.save();x.scale(k,k);x.beginPath();
+if(c.shape==='shield'){x.moveTo(12,10);x.lineTo(108,10);x.lineTo(108,60);x.quadraticCurveTo(108,100,60,114);x.quadraticCurveTo(12,100,12,60);}
+else if(c.shape==='round'){x.arc(60,60,50,0,7);}else{x.moveTo(60,6);x.lineTo(112,60);x.lineTo(60,114);x.lineTo(8,60);}
+x.closePath();x.fillStyle=c.c1;x.fill();x.lineWidth=7;x.strokeStyle=c.c2;x.stroke();
+x.textAlign='center';x.textBaseline='middle';x.font='46px serif';x.fillStyle='#000';x.fillText(c.sym,60,50);x.font='bold 17px Georgia';x.fillStyle=c.c2;x.fillText(initials(),60,90);x.restore();}
+function drawKit(cv){var x=cv.getContext('2d'),c=G.club;x.clearRect(0,0,120,120);x.beginPath();x.moveTo(40,15);x.lineTo(20,28);x.lineTo(10,55);x.lineTo(28,62);x.lineTo(32,50);x.lineTo(32,108);x.lineTo(88,108);x.lineTo(88,50);x.lineTo(92,62);x.lineTo(110,55);x.lineTo(100,28);x.lineTo(80,15);x.quadraticCurveTo(60,30,40,15);x.closePath();
+x.fillStyle=c.c1;x.fill();x.save();x.clip();x.fillStyle=c.c2;var i;
+if(c.pat==='stripes')for(i=0;i<6;i++)x.fillRect(10+i*20,0,10,120);
+if(c.pat==='hoops')for(i=0;i<6;i++)x.fillRect(0,12+i*20,120,10);
+if(c.pat==='half')x.fillRect(60,0,60,120);
+x.restore();x.lineWidth=3;x.strokeStyle=c.c2;x.stroke();}
+function drawPres(cv){var x=cv.getContext('2d'),p=G.pres;x.clearRect(0,0,160,200);
+x.fillStyle=p.suit;x.beginPath();x.moveTo(20,200);x.quadraticCurveTo(25,118,80,112);x.quadraticCurveTo(135,118,140,200);x.fill();
+x.fillStyle='#f3efe4';x.beginPath();x.moveTo(64,113);x.lineTo(80,150);x.lineTo(96,113);x.fill();
+x.fillStyle=p.tie;x.beginPath();x.moveTo(76,126);x.lineTo(84,126);x.lineTo(88,170);x.lineTo(80,182);x.lineTo(72,170);x.fill();
+x.fillStyle=p.skin;x.beginPath();x.arc(80,66,30,0,7);x.fill();x.fillRect(70,92,20,22);
+x.fillStyle='#2a1c14';x.beginPath();x.arc(80,58,31,Math.PI,0);x.fill();x.fillStyle='#111';x.beginPath();x.arc(69,68,3,0,7);x.arc(91,68,3,0,7);x.fill();}
+function draw(){var a=$('#cp');if(a)drawPres(a);a=$('#cl');if(a)drawLogo(a,120);a=$('#ck');if(a)drawKit(a);}
+var S=[
+function(){var L=[['full','Il y a longtemps, ta ville vibrait chaque dimanche.'],['ruin','Aujourd’hui, le stade est abandonné : herbe haute, tribunes vides, projecteurs cassés.'],['sad','Les joueurs, sans salaire depuis des mois, sont en détresse.'],['leave','Un à un, ils quittent le club.'],['youth','Même l’académie des jeunes a fermé ses portes. Le club est à vendre : tu es le seul acheteur.']];
+app.innerHTML='<div class="news fade">LE CLUB DE LA VILLE À VENDRE<div class="mut" style="font-weight:400;margin-top:6px">« Un inconnu pourrait tout changer. »</div></div>'+L.map(function(t,i){return '<div class="fade" style="animation-delay:'+(1+i*2)+'s">'+ill(t[0])+'<p>'+t[1]+'</p></div>';}).join('')+'<p class="fade" style="animation-delay:11s"><b>Prends la présidence.</b> Fonde ton club, recrute ton équipe et mène-la jusqu’aux sommets d’Europe.</p>';
+setBar('','Commencer l’aventure',true,function(){go(1);});},
+function(){var p=G.pres,ok=p.name.trim().length>=2;app.innerHTML='<h1>Ton nom de président</h1><p>Tu personnaliseras ton apparence sur ton vrai personnage 3D, juste avant d’entrer dans la ville.</p><input data-k="pres.name" placeholder="Nom du président" value="'+p.name.replace(/"/g,'')+'" maxlength="20">';setBar(ok?'':'Entre ton nom (2 lettres minimum).','Continuer',ok,function(){go(2);});},
+function(){var c=G.club,ok=c.name.trim().length>=3&&c.city.trim().length>=2;app.innerHTML='<h1>Fonde ton club</h1><div class="row"><canvas id="cl" width="120" height="120"></canvas><canvas id="ck" width="120" height="120"></canvas></div><input data-k="club.name" placeholder="Nom du club" value="'+c.name.replace(/"/g,'')+'" maxlength="28"><span class="chip" data-a="idea">🎲 Idée de nom</span>'+citySel(c.city)+'<input data-k="club.nick" placeholder="Surnom (ex. Les Lions)" value="'+c.nick.replace(/"/g,'')+'" maxlength="20"><h3>Couleur principale</h3>'+CO.map(function(v){return sw('club.c1',v,c.c1);}).join('')+'<h3>Couleur secondaire</h3>'+CO.map(function(v){return sw('club.c2',v,c.c2);}).join('')+'<h3>Motif du maillot</h3>'+PAT.map(function(q){return chip('club.pat',q[0],q[1],c.pat);}).join('')+'<h3>Forme du logo</h3>'+SHP.map(function(q){return chip('club.shape',q[0],q[1],c.shape);}).join('')+'<h3>Symbole</h3>'+SYM.map(function(v){return chip('club.sym',v,v,c.sym);}).join('');
+setBar(ok?'':'Nom du club (3 lettres) et ville requis.','Continuer',ok,function(){go(3);});draw();},
+shop,
+function(){app.innerHTML='<h1>Tes cadeaux de bienvenue</h1><div class="item on"><div>🏠 <b>Villa de départ</b><small>Offerte. Plus tard, achète ou loue d’autres logements dans la ville et choisis où t’installer.</small></div></div><div class="item on"><div>🚗 <b>Berline de départ</b><small>Offerte. Tu pourras acheter d’autres voitures à la concession.</small></div></div><p class="mut">Ce sont tes premiers biens. Le reste, tu le gagneras avec ton club.</p>';
+setBar('','Voir mon championnat',true,function(){go(5);});},
+function(){var c=G.club,nm0=c.name.trim(),all=RIV.concat([nm0]);app.innerHTML='<h1>Ton club est prêt</h1><div class="row"><canvas id="cl" width="120" height="120"></canvas><canvas id="ck" width="120" height="120"></canvas></div><p><b>'+nm0+'</b> · '+c.city+(c.nick?' · '+c.nick:'')+'<br>Président : '+G.pres.name+'<br>Effectif : '+G.squad.length+' joueurs dont '+G.squad.filter(function(p){return p.y;}).length+' jeunes · Stade '+G.stad.cap+' places</p><h3>Division 3 · 20 clubs</h3><table>'+all.map(function(n,i){return '<tr'+(n===nm0?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+n+'</td><td>0 pts</td></tr>';}).join('')+'</table><p class="mut">Objectif : monter en division 2. La montée impose d’agrandir le stade.</p>';
+setBar('','Entrer dans la ville',true,save);draw();}
+];
+function cost(){return (G.stad?G.stad.p:0)+(G.bus?G.bus.p:0)+(G.coach?G.coach.p:0)+G.staff.reduce(function(a,b){return a+b.p;},0)+G.squad.reduce(function(a,b){return a+b.p;},0);}
+function shop(){var left=FUND-cost(),gk=G.squad.filter(function(p){return p.pos==='GK';}).length,n=G.squad.length;
+function it(a,sel,id,sub){return '<div class="item'+(sel?' on':'')+'" data-a="buy" data-t="'+a+'" data-v="'+id+'"><div class="row" style="flex-wrap:nowrap;gap:10px">'+(sub[3]?'<div class="th">'+sub[3]+'</div>':'')+'<div>'+sub[0]+'<small>'+sub[1]+'</small></div></div><div class="price">'+f2(sub[2])+' M€</div></div>';}
+var h='<h1>Ton fonds de départ</h1><p>Un héritage et des investisseurs te donnent <b>'+f2(FUND)+' M€</b>. Équipe ton club.</p><div class="item on" data-a="auto"><div>✨ <b>Recrutement conseillé</b><small>Choisit une équipe équilibrée pour toi</small></div></div><h3>Stade</h3>';
+STADS.forEach(function(s){h+=it('stad',G.stad&&G.stad.id===s.id,s.id,[s.n,s.cap+' places',s.p,stadImg(STADS.indexOf(s)+1)]);});
+h+='<h3>Bus de l’équipe</h3>';BUS.forEach(function(s){h+=it('bus',G.bus&&G.bus.id===s.id,s.id,[s.n,'Déplacements',s.p]);});
+h+='<h3>Entraîneur</h3>';COACH.forEach(function(s){h+=it('coach',G.coach&&G.coach.id===s.id,s.id,[s.n,s.d,s.p]);});
+h+='<h3>Staff technique</h3>';STAFF.forEach(function(s){h+=it('staff',G.staff.some(function(q){return q.id===s.id;}),s.id,[s.n,'',s.p]);});
+h+='<h3>Mercato · joueurs disponibles</h3>';var yh=0;MARKET.forEach(function(s){if(s.y&&!yh){yh=1;h+='<h3>Académie des jeunes (U19)</h3><p class="mut">Des talents à former : leur note progressera avec le temps.</p>';}h+=it('squad',G.squad.some(function(q){return q.id===s.id;}),s.id,[s.pos+' · '+s.n,s.age+' ans · note '+s.o+(s.y?' · potentiel '+s.pot:''),s.p]);});
+app.innerHTML=h;var miss=[];if(!G.stad)miss.push('un stade');if(!G.coach)miss.push('un entraîneur');if(n<24)miss.push((24-n)+' joueur(s)');if(gk<2)miss.push('2 gardiens');if(left<0)miss.push('budget dépassé');
+setBar('Trésorerie : <b>'+f2(left)+' M€</b> · Effectif : '+n+(miss.length?' · Il manque : '+miss.join(', '):''),'Continuer',!miss.length,function(){go(4);});}
+function auto(){G.squad=[];var need={GK:2,DF:6,MF:6,FW:4},sc=function(p){return p.o-p.p*12;};['GK','DF','MF','FW'].forEach(function(ps){MARKET.filter(function(p){return p.pos===ps&&!p.y;}).sort(function(a,b){return sc(b)-sc(a);}).slice(0,need[ps]).forEach(function(p){G.squad.push(p);});});MARKET.filter(function(p){return p.y;}).sort(function(a,b){return b.pot-a.pot;}).slice(0,24-G.squad.length).forEach(function(p){G.squad.push(p);});if(!G.stad)G.stad=STADS[1];if(!G.bus)G.bus=BUS[0];if(!G.coach)G.coach=COACH[1];if(!G.staff.length)G.staff=STAFF.slice(0,3);}
+var BYT={stad:STADS,bus:BUS,coach:COACH,staff:STAFF,squad:MARKET};
+function set(k,v){var a=k.split('.');G[a[0]][a[1]]=v;}
+app.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
+if(a==='set'){set(t.dataset.k,t.dataset.v);rr();}
+else if(a==='idea'){G.club.name=nm();rr();}
+else if(a==='auto'){auto();rr();}
+else if(a==='buy'){var ty=t.dataset.t,it=BYT[ty].filter(function(q){return q.id===t.dataset.v;})[0];
+if(ty==='staff'||ty==='squad'){var i=G[ty].findIndex(function(q){return q.id===it.id;});if(i>=0)G[ty].splice(i,1);else if(ty!=='squad'||G.squad.length<24)G[ty].push(it);}else G[ty]=(G[ty]&&G[ty].id===it.id)?null:it;rr();}});
+app.addEventListener('input',function(e){var k=e.target.dataset.k;if(k){set(k,e.target.value);draw();if(G.step===1||G.step===2){var b=$('#cta');if(b){var c=G.club,ok=G.step===1?G.pres.name.trim().length>=2:(c.name.trim().length>=3&&c.city.trim().length>=2);b.className='btn'+(ok?'':' dis');S[G.step]&&setBar('','Continuer',ok,function(){go(G.step+1);});}}}});
+app.addEventListener('change',function(e){if(e.target.tagName==='SELECT'){set(e.target.dataset.k,e.target.value);rr();}});
+function save(){var cv=document.createElement('canvas');cv.width=cv.height=128;drawLogo(cv,128);var d={v:1,pres:G.pres,club:G.club,logo:cv.toDataURL('image/png'),fund:+(FUND-cost()).toFixed(2),stad:G.stad,bus:G.bus,coach:G.coach,staff:G.staff,squad:G.squad,home:'Villa de départ',car:'Berline de départ',div:3,rivals:RIV,t:Date.now()};
+var ok=true;try{localStorage.setItem('fp_game',JSON.stringify(d));}catch(e){ok=false;}
+app.innerHTML='<h1>Bienvenue, Président '+G.pres.name+' !</h1><p>'+(ok?'Ta partie est enregistrée.':'Impossible d’enregistrer sur cet appareil.')+'</p><p class="mut">Sur ton site, ce bouton t’emmène dans la ville 3D. Dans l’aperçu, rien ne s’ouvre.</p>';
+setBar('','Ouvrir la ville',true,function(){try{location.href='jeu3d.html';}catch(e){}});}
+go(0);
+})();
+</script>
+</body>
+</html>
 
