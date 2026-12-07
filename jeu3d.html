@@ -131,7 +131,7 @@ for(var n=0;n<44;n++){var p={gx:pick(RD),gz:pick(RD),off:pick([-5.2,5.2]),sp:1.4
 var pl={x:0,z:12,a:0},Z=7,keys={},joy={x:0,y:0},open=null,near=null,panel=A('panel'),eb=A('enter');
 function setZ(v){Z=Math.max(2.2,Math.min(16,v));}
 A('zin').onclick=function(){setZ(Z*1.3);};A('zout').onclick=function(){setZ(Z/1.3);};
- cv.addEventListener('wheel',function(e){e.preventDefault();setZ(Z*(e.deltaY<0?1.1:.9));},{passive:false});
+cv.addEventListener('wheel',function(e){e.preventDefault();setZ(Z*(e.deltaY<0?1.1:.9));},{passive:false});
 var ptr={};
 cv.addEventListener('pointerdown',function(e){ptr[e.pointerId]=[e.clientX,e.clientY];});
 cv.addEventListener('pointermove',function(e){
@@ -256,7 +256,7 @@ var hr=(S.min%1440)/60,dk=hr<5?.5:hr<7?.5*(7-hr)/2:hr<19?0:hr<21?.5*(hr-19)/2:.5
 sc.background.copy(skyD).lerp(skyN,nk);sc.fog.color.copy(sc.background);hemi.intensity=1-nk*.65;sun.intensity=.8*(1-nk);sc.fog.near=tp?3000:130;sc.fog.far=tp?4000:420;
 var pu=1+.18*Math.sin(now/400);rings.forEach(function(r){r.scale.set(pu,pu,pu);});
 if(tp){var hh=Math.max(45,Math.min(420,H/(Z*.9)));tP.set(pl.x,hh,pl.z+hh*.2);tL.set(pl.x,0,pl.z);}
- else{var dd=11,sy=Math.sin(yaw),cy=Math.cos(yaw);tP.set(pl.x+sy*dd+cy*1.3,5.2,pl.z+cy*dd-sy*1.3);tL.set(pl.x+cy*1.3,2,pl.z-sy*1.3);}
+else{var dd=11,sy=Math.sin(yaw),cy=Math.cos(yaw);tP.set(pl.x+sy*dd+cy*1.3,5.2,pl.z+cy*dd-sy*1.3);tL.set(pl.x+cy*1.3,2,pl.z-sy*1.3);}
 var kk=snap?1:1-Math.exp(-dt*6);snap=false;camP.lerp(tP,kk);camL.lerp(tL,kk);cam.position.copy(camP);cam.lookAt(camL);
 ren.render(sc,cam);requestAnimationFrame(frame);
 }
