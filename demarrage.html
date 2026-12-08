@@ -63,6 +63,7 @@ var RIV=(function(){var a=[];while(a.length<19){var n=nm();if(a.indexOf(n)<0)a.p
 var SK=['#f5d0b0','#e8b894','#c68e65','#8d5a3b','#5a3825'],SU=['#1d2a4d','#222','#5b2a3a','#2f4f3f','#6b6f7a'],TI=['#c9463d','#f2b134','#3e7bd1','#4cc38a','#f3efe4'];
 var CO=['#c9463d','#3e7bd1','#2f9e6b','#f2b134','#7a4fa3','#1d2a4d','#222222','#f3efe4'];
 var SYM=['⚽','⭐','🦁','👑','🦅','⚓','🔥','🐺'],SHP=[['shield','Écusson'],['round','Rond'],['diamond','Losange']],PAT=[['solid','Uni'],['stripes','Rayures'],['hoops','Cerceaux'],['half','Moitié']];
+
 var CITIES=['Valdoria','Port-Marenne','Sierra Nova','Montclair-sur-Mer','Alderbridge','Castelmar','Nordhaven','Solhaven','Rivière-Haute','Bellavista','Eisenbourg','San Lorenzo'],POOL=['🏟️ Stade d’entraînement','🏛️ Hôtel de ville','🏥 Hôpital central','✈️ Aéroport','🚉 Grande gare','⚓ Port'];
 function lmk(i){return ['⚖️ Palais de justice','🎓 Académie des jeunes',POOL[i%6],POOL[(i+3)%6]];}
 function citySel(cur){var i=CITIES.indexOf(cur);return '<select data-k="club.city"><option value="">🏙️ Choisis ta ville…</option>'+CITIES.map(function(c){return '<option'+(c===cur?' selected':'')+'>'+c+'</option>';}).join('')+'</select>'+(i>=0?'<p class="mut">Dans cette ville : '+lmk(i).join(' · ')+'</p>':'');}
@@ -72,7 +73,7 @@ var SV={
 full:'<rect width="200" height="100" fill="#26407a"/><path d="M0 62Q100 30 200 62V100H0Z" fill="#8a93a8"/>'+cr+'<rect y="70" width="200" height="30" fill="#3f9a4a"/><rect x="10" y="8" width="4" height="30" fill="#ddd"/><circle cx="12" cy="8" r="4" fill="#ffe27a"/>',
 ruin:'<rect width="200" height="100" fill="#2c3046"/><path d="M0 62Q100 30 200 62V100H0Z" fill="#4a4f63"/><rect y="72" width="200" height="28" fill="#5d6b3e"/><path d="M20 72l3-10 3 10M60 74l3-12 3 12M150 73l3-9 3 9" stroke="#7a8a4a" fill="none"/><rect x="168" y="20" width="4" height="40" fill="#777" transform="rotate(25 170 40)"/><circle cx="188" cy="24" r="5" fill="#555"/>',
 sad:'<rect width="200" height="100" fill="#2c3046"/>'+rn+'<rect y="80" width="200" height="20" fill="#4a5a3a"/><rect x="60" y="62" width="80" height="6" fill="#6b4a2a"/><rect x="90" y="42" width="16" height="20" rx="3" fill="#c9463d"/><circle cx="100" cy="38" r="6" fill="#e0b090"/><rect x="92" y="34" width="16" height="5" rx="2" fill="#2a1c14"/><rect x="88" y="62" width="5" height="16" fill="#222"/><rect x="103" y="62" width="5" height="16" fill="#222"/><circle cx="140" cy="90" r="5" fill="#eee"/>',
- leave:'<rect width="200" height="100" fill="#26407a"/><rect y="78" width="200" height="22" fill="#4a5a3a"/><rect x="150" y="30" width="6" height="48" fill="#888"/><rect x="190" y="30" width="6" height="48" fill="#888"/><rect x="150" y="30" width="46" height="8" fill="#555"/><text x="173" y="36" font-size="6" text-anchor="middle" fill="#fff">DÉPART</text>'+fg(60,66,'#c9463d')+fg(95,66,'#c9463d')+fg(128,66,'#f2b134')+'<rect x="66" y="64" width="9" height="7" fill="#6b4a2a"/><rect x="101" y="64" width="9" height="7" fill="#6b4a2a"/>',
+leave:'<rect width="200" height="100" fill="#26407a"/><rect y="78" width="200" height="22" fill="#4a5a3a"/><rect x="150" y="30" width="6" height="48" fill="#888"/><rect x="190" y="30" width="6" height="48" fill="#888"/><rect x="150" y="30" width="46" height="8" fill="#555"/><text x="173" y="36" font-size="6" text-anchor="middle" fill="#fff">DÉPART</text>'+fg(60,66,'#c9463d')+fg(95,66,'#c9463d')+fg(128,66,'#f2b134')+'<rect x="66" y="64" width="9" height="7" fill="#6b4a2a"/><rect x="101" y="64" width="9" height="7" fill="#6b4a2a"/>',
 youth:'<rect width="200" height="100" fill="#2c3046"/><rect y="80" width="200" height="20" fill="#4a5a3a"/><rect x="110" y="30" width="80" height="50" fill="#6b6f7a"/><rect x="110" y="30" width="80" height="10" fill="#444"/><text x="150" y="38" font-size="7" text-anchor="middle" fill="#f3efe4">ACADÉMIE</text><rect x="140" y="52" width="20" height="28" fill="#333"/><rect x="146" y="60" width="8" height="7" fill="#f2b134"/>'+fg(30,72,'#3e7bd1',.8)+fg(55,72,'#3e7bd1',.8)+fg(80,72,'#3e7bd1',.8)};
 function illSvg(k){return '<svg viewBox="0 0 200 100" style="width:100%;border-radius:12px;display:block;margin:10px 0">'+SV[k]+'</svg>';}
 function stadSvg(l){var w=20+l*10,x0=40-w/2;return '<svg viewBox="0 0 80 50" width="72" height="45"><rect width="80" height="50" rx="6" fill="#26407a"/><rect x="'+x0+'" y="18" width="'+w+'" height="'+(10+l*5)+'" fill="#8a93a8"/><rect x="'+(x0+4)+'" y="'+(22+l*2)+'" width="'+(w-8)+'" height="'+(6+l*2)+'" fill="#3f9a4a"/>'+(l>1?'<rect x="'+x0+'" y="14" width="'+w+'" height="5" fill="#c9463d"/>':'')+(l>2?'<rect x="'+(x0-4)+'" y="8" width="3" height="20" fill="#ddd"/><rect x="'+(x0+w+1)+'" y="8" width="3" height="20" fill="#ddd"/>':'')+'</svg>';}
@@ -85,6 +86,8 @@ function chip(k,v,l,cur){return '<span class="chip'+(v===cur?' on':'')+'" data-a
 function setBar(info,label,ok,fn){var b=$('#bar');b.innerHTML=(info?'<div class="inf">'+info+'</div>':'')+'<button class="btn'+(ok?'':' dis')+'" id="cta">'+label+'</button>';$('#cta').onclick=function(){if(ok)fn();};}
 function go(n){G.step=n;scrollTo(0,0);S[n]();}
 function rr(){var y=scrollY;S[G.step]();scrollTo(0,y);}
+
+// dessins
 function initials(){return (G.club.name||'FC').split(/\s+/).filter(Boolean).slice(0,3).map(function(w){return w[0].toUpperCase();}).join('');}
 function drawLogo(cv,s){var x=cv.getContext('2d'),k=s/120,c=G.club;x.clearRect(0,0,s,s);x.save();x.scale(k,k);x.beginPath();
 if(c.shape==='shield'){x.moveTo(12,10);x.lineTo(108,10);x.lineTo(108,60);x.quadraticCurveTo(108,100,60,114);x.quadraticCurveTo(12,100,12,60);}
@@ -104,6 +107,8 @@ x.fillStyle=p.tie;x.beginPath();x.moveTo(76,126);x.lineTo(84,126);x.lineTo(88,17
 x.fillStyle=p.skin;x.beginPath();x.arc(80,66,30,0,7);x.fill();x.fillRect(70,92,20,22);
 x.fillStyle='#2a1c14';x.beginPath();x.arc(80,58,31,Math.PI,0);x.fill();x.fillStyle='#111';x.beginPath();x.arc(69,68,3,0,7);x.arc(91,68,3,0,7);x.fill();}
 function draw(){var a=$('#cp');if(a)drawPres(a);a=$('#cl');if(a)drawLogo(a,120);a=$('#ck');if(a)drawKit(a);}
+
+// écrans
 var S=[
 function(){var L=[['full','Il y a longtemps, ta ville vibrait chaque dimanche.'],['ruin','Aujourd’hui, le stade est abandonné : herbe haute, tribunes vides, projecteurs cassés.'],['sad','Les joueurs, sans salaire depuis des mois, sont en détresse.'],['leave','Un à un, ils quittent le club.'],['youth','Même l’académie des jeunes a fermé ses portes. Le club est à vendre : tu es le seul acheteur.']];
 app.innerHTML='<div class="news fade">LE CLUB DE LA VILLE À VENDRE<div class="mut" style="font-weight:400;margin-top:6px">« Un inconnu pourrait tout changer. »</div></div>'+L.map(function(t,i){return '<div class="fade" style="animation-delay:'+(1+i*2)+'s">'+ill(t[0])+'<p>'+t[1]+'</p></div>';}).join('')+'<p class="fade" style="animation-delay:11s"><b>Prends la présidence.</b> Fonde ton club, recrute ton équipe et mène-la jusqu’aux sommets d’Europe.</p>';
