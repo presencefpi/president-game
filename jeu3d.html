@@ -241,6 +241,53 @@ var D=new THREE.Object3D(),TC=new THREE.Color(),B1=new THREE.BoxGeometry(1,1,1).
 function IM(geo,n){var m=new THREE.InstancedMesh(geo,LM,n);m.frustumCulled=false;sc.add(m);return m;}
 function put(m,i,x,y,z,sx,sy,sz,ry,col){D.position.set(x,y,z);D.scale.set(sx,sy,sz);D.rotation.set(0,ry||0,0);D.updateMatrix();m.setMatrixAt(i,D.matrix);if(col){TC.set(col);m.setColorAt(i,TC);}}
 function fin(m){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true;}
+// ===== ROUTES réalistes (textures/Asphalt_*) + marquages au sol =====
+(function(){
+var RXM=new THREE.MeshStandardMaterial({color:'#3b3e47',roughness:1,metalness:0,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+var tl=new THREE.TextureLoader();
+function ld(f,cb){tl.load('textures/'+f,function(x){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=4;cb(x);RXM.needsUpdate=true;},undefined,function(){});}
+ld('Asphalt_Color.jpg',function(x){RXM.map=x;RXM.color.set('#d8d8d8');});
+ld('Asphalt_Roughness.jpg',function(x){RXM.roughnessMap=x;});
+// bitume : 5 routes horizontales entières + routes verticales coupées aux carrefours (pas de superposition)
+var TS6=6,E=[-180],R=[],pos=[],uv=[],ix=[],nr=[];
+RD.forEach(function(r){E.push(r-4.5,r+4.5);});E.push(180);
+RD.forEach(function(r){R.push([-180,r-4.5,180,r+4.5]);});
+RD.forEach(function(r){for(var i=0;i<E.length;i+=2)R.push([r-4.5,E[i],r+4.5,E[i+1]]);});
+R.forEach(function(q,k){var x0=q[0],z0=q[1],x1=q[2],z1=q[3],b=k*4;
+pos.push(x0,.02,z0,x1,.02,z0,x1,.02,z1,x0,.02,z1);uv.push(x0/TS6,z0/TS6,x1/TS6,z0/TS6,x1/TS6,z1/TS6,x0/TS6,z1/TS6);nr.push(0,1,0,0,1,0,0,1,0,0,1,0);
+ix.push(b,b+2,b+1,b,b+3,b+2);});
+var G=new THREE.BufferGeometry();
+G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nr,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(ix);
+var rm=new THREE.Mesh(G,RXM);rm.frustumCulled=false;sc.add(rm);
+// marquages : tronçons entre les zones de passages piétons
+var ST=[[-180,RD[0]-9.5]];for(var i=0;i<RD.length-1;i++)ST.push([RD[i]+9.5,RD[i+1]-9.5]);ST.push([RD[RD.length-1]+9.5,180]);
+var WH='#f2f2ee',YE='#e2b92e',MR=[],AR=[];
+function rc(x0,z0,x1,z1,c){MR.push([x0,z0,x1,z1,c]);}
+RD.forEach(function(r){ST.forEach(function(s){
+// double ligne jaune centrale
+rc(s[0],r-.28,s[1],r-.13,YE);rc(s[0],r+.13,s[1],r+.28,YE);rc(r-.28,s[0],r-.13,s[1],YE);rc(r+.13,s[0],r+.28,s[1],YE);
+// lignes blanches discontinues de chaque côté
+for(var p=s[0]+1;p+2.5<=s[1];p+=5.5)[-3.9,3.9].forEach(function(o){rc(p,r+o-.075,p+2.5,r+o+.075,WH);rc(r+o-.075,p,r+o+.075,p+2.5,WH);});
+// flèches de circulation (sens des voitures : voie = ligne ± 2,3)
+var m=(s[0]+s[1])/2;[-1,1].forEach(function(d){AR.push([m,r+d*2.3,d,0]);AR.push([r+d*2.3,m,0,d]);});
+});});
+// passages piétons à chaque carrefour
+RD.forEach(function(a){RD.forEach(function(b){[-1,1].forEach(function(sg){
+for(var k=0;k<7;k++){var o=-3.9+k*1.2;
+rc(a+sg*6.5-1.5,b+o,a+sg*6.5+1.5,b+o+.6,WH);
+rc(a+o,b+sg*6.5-1.5,a+o+.6,b+sg*6.5+1.5,WH);}
+});});});
+var QG=new THREE.PlaneGeometry(1,1);QG.rotateX(-Math.PI/2);
+var MM=new THREE.MeshLambertMaterial({polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+var MI=new THREE.InstancedMesh(QG,MM,MR.length);MI.frustumCulled=false;sc.add(MI);
+MR.forEach(function(q,i){put(MI,i,(q[0]+q[2])/2,.04,(q[1]+q[3])/2,q[2]-q[0],1,q[3]-q[1],0,q[4]);});fin(MI);
+// flèche (pointe vers -z avant rotation)
+var sh=new THREE.Shape();sh.moveTo(0,2.2);sh.lineTo(.85,.7);sh.lineTo(.3,.7);sh.lineTo(.3,-1.7);sh.lineTo(-.3,-1.7);sh.lineTo(-.3,.7);sh.lineTo(-.85,.7);sh.lineTo(0,2.2);
+var AG2=new THREE.ShapeGeometry(sh);AG2.rotateX(-Math.PI/2);
+var AM=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+var AI=new THREE.InstancedMesh(AG2,AM,AR.length);AI.frustumCulled=false;sc.add(AI);
+AR.forEach(function(a,i){put(AI,i,a[0],.045,a[1],1,1,1,Math.atan2(-a[2],-a[3]),WH);});fin(AI);
+})();
 var RG=new THREE.ConeGeometry(.7071,1,4).rotateY(Math.PI/4).translate(0,.5,0);
 var HW=IM(B1,HS.length),HR=IM(RG,HS.length);
 HS.forEach(function(h,i){put(HW,i,h.x,0,h.z,h.w,3.2,h.d,0,h.c);put(HR,i,h.x,3.2,h.z,h.w+.8,2.4,h.d+.8,0,h.r);});fin(HW);fin(HR);
