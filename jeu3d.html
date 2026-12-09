@@ -140,9 +140,9 @@ L[1].n='Stade '+GD.club.city;L[1].t='Capacité : '+GD.stad.cap+' places. Les mat
 L.push(
 {n:'Palais de justice',i:'⚖️',b:[-30,-90],w:36,d:24,c:'#e8e2d0',r:'#8a8574',k:'just',t:'Le tribunal de la ville : litiges, contrats et amendes.',a:[['Consulter le greffe',function(){return 'Aucune affaire en cours. Tes comptes sont en règle.';}]]},
 {n:'Académie',i:'🎓',b:[30,-90],w:30,d:22,c:'#e0ecd8',r:'#3f8f5a',k:'acad',t:'L’académie des jeunes de ton club (U19).',a:[['Superviser les jeunes',function(){S.en=cap(S.en-8);return 'Tes jeunes progressent. Le staff est satisfait.';}],['Financer la formation (club −0,2 M€)',function(){if(S.club<0.2)return 'Compte du club insuffisant.';S.club=+(S.club-0.2).toFixed(2);S.xp+=5;return 'Budget formation investi : −0,2 M€ (compte du club).';}]]},
-{n:'Piscine',i:'🏊',b:[-150,30],w:36,d:28,k:'pool',t:'Piscine municipale : détente et hygiène.',a:[['Se baigner et se laver (−0,02 M€)',pay(0.02,function(){S.hp=cap(S.hp+5);S.en=cap(S.en+10);return 'Tu es propre et détendu. Santé +5, énergie +10.';})]]},
+{n:'Banque',i:'🏦',b:[-150,30],w:28,d:26,c:'#e4e2da',r:'#8a8574',k:'banque',t:'Ta banque : consulte tes comptes et fais des virements entre ton compte perso et le compte du club.',a:[['Consulter mes comptes',function(){return 'Compte perso : '+S.cash+' M€ · Compte du club : '+S.club+' M€.';}],['Virement perso → club (0,1 M€)',function(){if(S.cash<0.1)return 'Compte perso insuffisant.';S.cash=+(S.cash-0.1).toFixed(2);S.club=+(S.club+0.1).toFixed(2);return 'Virement effectué : 0,1 M€ vers le compte du club.';}],['Virement club → perso (0,1 M€)',function(){if(S.club<0.1)return 'Compte du club insuffisant.';S.club=+(S.club-0.1).toFixed(2);S.cash=+(S.cash+0.1).toFixed(2);return 'Virement effectué : 0,1 M€ vers ton compte perso.';}]]},
 {n:'Port',i:'⚓',b:[150,150],w:44,d:40,k:'port',t:'Les quais : bateaux, conteneurs et vue sur le fleuve.',a:[['Visiter les quais',function(){return 'Les bateaux vont et viennent sur le fleuve.';}]]},
-{n:'Tour d’affaires',i:'🏙️',b:[-90,90],w:24,d:24,c:'#9fb6c9',r:'#5d7a92',k:'tour',t:'Le quartier d’affaires : sponsors et investisseurs.',a:[['Rencontrer un sponsor',function(){S.club=+(S.club+0.3).toFixed(1);return 'Un sponsor verse 0,3 M€ sur le compte du club.';}]]},
+{n:'Tour d’affaires',i:'🏙️',b:[-90,90],w:26,d:20,c:'#9fb6c9',r:'#5d7a92',k:'tour',t:'Le quartier d’affaires : sponsors et investisseurs.',a:[['Rencontrer un sponsor',function(){S.club=+(S.club+0.3).toFixed(1);return 'Un sponsor verse 0,3 M€ sur le compte du club.';}]]},
 {n:'Centre commercial',i:'🛍️',b:[30,90],w:34,d:24,c:'#f1e2e8',r:'#b0527a',t:'Boutiques et restaurants.',a:[['Faire du shopping (−0,05 M€)',pay(0.05,function(){S.en=cap(S.en+5);return 'Un peu de détente. Énergie +5.';})]]}
 );
 L.push({n:'Station-service',i:'⛽',b:[-30,90],w:30,d:20,k:'gas',t:'Pour faire le plein, viens avec ta voiture jusqu’aux pompes puis appuie sur « Faire le plein ».',a:[['Acheter un en-cas (−0,01 M€)',pay(0.01,function(){S.en=cap(S.en+8);return 'Un petit en-cas. Énergie +8.';})]]});
@@ -352,7 +352,7 @@ var CB=IM(B1,CR.length),CC=IM(B1,CR.length);
 CR.forEach(function(c,i){put(CB,i,0,.2,0,2,.9,4.4,0,c.col);put(CC,i,0,1.1,0,1.7,.7,2.2,0,'#1b2236');});
 var NL=IM(B1,NP.length),NT=IM(B1,NP.length),NH=IM(new THREE.SphereGeometry(.28,8,8),NP.length);
 NP.forEach(function(q,i){put(NL,i,q.x,0,q.z,.5,.9,.3,0,'#2b2f3a');put(NT,i,q.x,.9,q.z,.6,1,.35,0,q.c);put(NH,i,q.x,2.2,q.z,1,1,1,0,'#e8b894');});
-var LH={Maison:6,Stade:8,Hôpital:14,Concession:7,Garage:6,'Salle de sport':8,Hôtel:20,Restaurant:6,'Palais de justice':12,'Académie':8,'Tour d’affaires':60,'Centre commercial':9};
+var LH={Maison:6,Stade:8,Hôpital:14,Concession:7,Garage:6,'Salle de sport':8,Hôtel:20,Restaurant:6,'Palais de justice':12,Banque:12,'Académie':8,'Tour d’affaires':33,'Centre commercial':9};
 function label(s){var c=document.createElement('canvas');c.width=512;c.height=128;var x=c.getContext('2d');x.fillStyle='rgba(13,18,36,.9)';x.fillRect(0,0,512,128);x.strokeStyle='#f2b134';x.lineWidth=6;x.strokeRect(3,3,506,122);x.fillStyle='#f3efe4';x.font='bold 52px Georgia';x.textAlign='center';x.textBaseline='middle';x.fillText(s,256,66);var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(14,3.5,1);sp.renderOrder=9;return sp;}
 function mb(x,y,z,w,h,d,col){var m=new THREE.Mesh(B1,new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);m.scale.set(w,h,d);sc.add(m);return m;}
 var rings=[];
@@ -427,7 +427,7 @@ function carV(){return VEH.filter(function(v){return v.id==='car';})[0];}
 function phg(id){var h='',cv0=carV();A('phk').textContent=A('clock').textContent;PC.style.background=WALLS[S.wall%6];
 if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M€</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M€</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
 else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['⛅','Météo','meteo'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
-else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi à la piscine.</p>';
+else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi dans ta piscine.</p>';
 else if(id==='banque')h='<h3>💳 Compte personnel</h3><p style="font-size:28px;margin:4px 0"><b>'+S.cash+' M€</b></p><p class="mut">Essence, shopping, voyages, taxi, biens.</p><h3>🏟️ Compte du club</h3><p style="font-size:28px;margin:4px 0"><b>'+S.club+' M€</b></p><p class="mut">Réservé aux besoins du club.</p><button class="pb" data-act="t1">Club → perso : 0,1 M€</button><button class="pb" data-act="t2">Perso → club : 0,1 M€</button><div id="vm" class="mut"></div>';
 else if(id==='club')h='<h3>'+GD.club.name+'</h3><img src="'+GD.logo+'" width="72" alt=""><p>Division 3 · '+GD.club.city+'<br>Effectif : '+GD.squad.length+' joueurs<br>Stade : '+GD.stad.cap+' places<br>Entraîneur : '+GD.coach.n+'<br>Bus : '+GD.bus.n+'</p>';
 else if(id==='meteo')h='<h3>Météo</h3><p>'+(wx()==='pluie'?'🌧️ Pluie':'☀️ Dégagé')+'<br>Jour '+(Math.floor(S.min/1440)+1)+' · '+A('clock').textContent+'</p>';
@@ -556,7 +556,7 @@ LHM.color.set(hemi.intensity<.7?'#ffe08a':'#7b8088');};
 var ext=null;
 (function(){try{
 var po=push,EN=[],TH={stade:7},NK={'Concession':'conc','Garage':'garage','Salle de sport':'sport','Hôtel':'hotel','Restaurant':'resto','Centre commercial':'tour'},
-FU={hop:['#f4f6f8',3,.7,6,3,2],hotel:['#b8872b',4,.8,6,3,2],maison:['#7a4fa3',4,.8,6,2,2],house:['#9b6b4a',1.4,.8,2.5,2,1],resto:['#c4562f',3,1,3,3,2],sport:['#7a4fa3',2,1.4,4,3,2],conc:['#3e7bd1',4,1.3,8,3,1],garage:['#5d6270',4,1.3,8,2,1],just:['#8a8574',8,.8,2,2,3],acad:['#3f8f5a',4,.9,2,3,2],tour:['#5d7a92',4,1,2,3,2],air:['#4a7fc1',8,.8,2,2,3]},
+FU={hop:['#f4f6f8',3,.7,6,3,2],hotel:['#b8872b',4,.8,6,3,2],maison:['#7a4fa3',4,.8,6,2,2],house:['#9b6b4a',1.4,.8,2.5,2,1],resto:['#c4562f',3,1,3,3,2],sport:['#7a4fa3',2,1.4,4,3,2],conc:['#3e7bd1',4,1.3,8,3,1],garage:['#5d6270',4,1.3,8,2,1],just:['#8a8574',8,.8,2,2,3],banque:['#6b5d3e',6,1,2,3,2],acad:['#3f8f5a',4,.9,2,3,2],tour:['#5d7a92',4,1,2,3,2],air:['#4a7fc1',8,.8,2,2,3]},
 HRY=0; // rotation de l'hôpital (0, Math.PI/2, Math.PI, -Math.PI/2) si la porte n'est pas au sud
 function seg(e){if(e.sg)return e.sg;var r=e.r,t=e.t,g=e.g,c=e.dc,a=r.x-r.w/2,b=r.x+r.w/2,z=r.z+r.d/2-t/2;
 e.sg=[{x:r.x,z:r.z-r.d/2+t/2,w:r.w,d:t},{x:a+t/2,z:r.z,w:t,d:r.d},{x:b-t/2,z:r.z,w:t,d:r.d},{x:(a+c-g)/2,z:z,w:c-g-a,d:t},{x:(c+g+b)/2,z:z,w:b-c-g,d:t}];return e.sg;}
@@ -588,6 +588,35 @@ var b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vecto
 o.scale.setScalar(s);o.position.set(-c.x*s,-b.min.y*s,-c.z*s);k.add(o);k.rotation.y=HRY;w.add(k);w.position.set(l.x,0,l.z);sc.add(w);
 E.hide.forEach(function(m){m.visible=false;});E.mdl=w;if(IE===E)w.visible=false;
 sc.children.forEach(function(m){if(m.isSprite&&Math.abs(m.position.x-l.x)<.01&&Math.abs(m.position.z-l.z)<.01)m.position.y=sz.y*s+5;});},undefined,function(){});}
+// ===== MODÈLES 3D : Tour d’affaires (building1) et Banque (building2) =====
+function fixGL(o,cull){o.traverse(function(n){if(n.isMesh){n.frustumCulled=!!cull;var ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(function(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;}mt.metalness=0;mt.needsUpdate=true;});}});}
+function loadBld(file,k){if(!THREE.GLTFLoader)return;new THREE.GLTFLoader().load(file,function(g){var E=EN.filter(function(q){return q.l&&q.l.k===k;})[0];if(!E)return;var o=g.scene;fixGL(o,0);
+var b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);var l=E.l,s=Math.min(l.w/sz.x,l.d/sz.z),w=new THREE.Group();
+o.scale.setScalar(s);o.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.add(o);w.position.set(l.x,0,l.z);sc.add(w);
+E.hide.forEach(function(m){m.visible=false;});E.mdl=w;if(IE===E)w.visible=false;
+sc.children.forEach(function(m){if(m.isSprite&&Math.abs(m.position.x-l.x)<.01&&Math.abs(m.position.z-l.z)<.01)m.position.y=sz.y*s+5;});},undefined,function(){});}
+loadBld('building1.glb','tour');loadBld('building2.glb','banque');
+// ===== POTS DE FLEURS : 2 sortes par lieu important, 3 sortes à la maison =====
+(function(){if(!THREE.GLTFLoader)return;
+var PW={},POTS=[];L.forEach(function(l){PW[l.k||l.n]=l;});
+// [dx depuis l’axe de la porte, dz depuis la façade, sorte 1-3]
+var SPOTS={
+hop:[[-3.6,1.3,1],[3.6,1.3,3],[-7.4,3.4,3],[7.4,3.4,1]],
+'Hôtel':[[-3.5,1.4,2],[3.5,1.4,3],[-7.4,4.2,3],[7.4,4.2,2]],
+just:[[-3.6,1.3,1],[3.6,1.3,3],[-11.4,4.4,3],[11.4,4.4,1]],
+acad:[[-3.4,1.3,2],[3.4,1.3,3],[4.1,6.8,2],[2.1,11.8,3]],
+'Centre commercial':[[-4.6,1.4,2],[4.6,1.4,1],[-9.6,5.6,1],[9.6,5.6,2]],
+banque:[[-6.4,1.8,1],[6.4,1.8,3],[-11,3.4,3],[11,3.4,1]],
+tour:[[-3.4,1.3,1],[3.4,1.3,2],[-5.2,6.6,2],[5.2,6.6,1]],
+maison:[[-3.4,1.3,1],[3.4,1.3,2],[-6.6,3.2,3],[9.4,2,3],[9.4,7,2],[-1.4,8,1],[-5.6,11.8,3],[5.6,11.8,1]]};
+function put1(kind,tpl){var n=0;for(var key in SPOTS){var l=PW[key];if(!l)continue;SPOTS[key].forEach(function(q,i){if(q[2]!==kind)return;
+var g=tpl.clone(true),k=n++,sc2=.95+((k*37+kind*11)%7)*.04;g.scale.setScalar(sc2);g.position.set(l.x+q[0],.02,l.z+l.d/2+q[1]);g.rotation.y=((k*53+i*29)%360)*Math.PI/180;sc.add(g);POTS.push(g);});}}
+[1,2,3].forEach(function(kind){new THREE.GLTFLoader().load('pot_de_fleur'+kind+'.glb',function(g){var o=g.scene;fixGL(o,1);
+var b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);var s=1.15/sz.y,w=new THREE.Group();
+o.scale.setScalar(s);o.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.add(o);put1(kind,w);},undefined,function(){});});
+// on n’affiche que les pots proches du joueur (allège le rendu)
+setInterval(function(){POTS.forEach(function(g){g.visible=Math.abs(g.position.x-pl.x)<75&&Math.abs(g.position.z-pl.z)<75;});},400);
+})();
 // ===== AJOUTS 2 (v2) : monde vivant ordonné, code de la route, bus, motos, phares, vue intérieure =====
 var ext0=ext;
 var AG=NP.slice(),NX=100,XL=IM(B1,NX),XT=IM(B1,NX),XH=IM(new THREE.SphereGeometry(.28,8,8),NX),CL=['#e05d44','#3e7bd1','#f2b134','#7a4fa3','#2e9e6b','#e8e4d8','#d8587a'];
