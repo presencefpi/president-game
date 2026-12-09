@@ -225,17 +225,52 @@ drawGround(t,1);
 var tcv3=document.createElement('canvas');tcv3.width=tcv3.height=TS;drawGround(tcv3.getContext('2d'),0);
 var tex=new THREE.CanvasTexture(tcv3);tex.anisotropy=4;
 var gm=new THREE.Mesh(new THREE.PlaneGeometry(360,360),new THREE.MeshLambertMaterial({map:tex,alphaTest:.5}));gm.rotation.x=-Math.PI/2;sc.add(gm);
-// ===== PAVÉ réaliste (dossier textures/) autour des lieux importants =====
-var PVM=new THREE.MeshStandardMaterial({color:'#d4cfc3',roughness:1,metalness:0});
-(function(){var tl=new THREE.TextureLoader();
-function ld(f,cb){tl.load('textures/PavingStones149_2K-PNG_'+f,function(x){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.repeat.set(52.6/8,52.6/4);x.anisotropy=4;cb(x);PVM.needsUpdate=true;},undefined,function(){});}
-ld('Color.png',function(x){PVM.map=x;PVM.color.set('#ffffff');});
-ld('NormalGL.webp',function(x){PVM.normalMap=x;});
-ld('Roughness.png',function(x){PVM.roughnessMap=x;});
-ld('AmbientOcclusion.png',function(x){PVM.aoMap=x;});
+// ===== PAVÉS réalistes (dossier textures/) : sols variés des lieux importants + parvis devant certaines entrées =====
+(function(){
+var sd=20261209;function rn(){sd=(sd+0x6D2B79F5)|0;var t=Math.imul(sd^(sd>>>15),1|sd);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;}
+var tl=new THREE.TextureLoader(),MA=[],TX={},PRE={A:'PavingStones149_2K-PNG_',B:'PavingStones067_2K-JPG_'},
+FNM={A:{map:'Color.png',normalMap:'NormalGL.webp',roughnessMap:'Roughness.png'},B:{map:'Color.jpg',normalMap:'NormalGL.jpg',roughnessMap:'Roughness.jpg'}};
+function ap(m,key,x){m[key]=x;if(key==='map')m.color.setRGB(m.tn,m.tn,m.tn);m.needsUpdate=true;}
+function mat(k,tn,vc){var m=new THREE.MeshStandardMaterial({color:'#d4cfc3',roughness:1,metalness:0,vertexColors:!!vc,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});m.pk=k;m.tn=tn;MA.push(m);if(TX[k])for(var key in TX[k])ap(m,key,TX[k][key]);return m;}
+['A','B'].forEach(function(k){for(var key in FNM[k])(function(key,f){tl.load('textures/'+PRE[k]+f,function(x){x.wrapS=x.wrapT=THREE.RepeatWrapping;x.anisotropy=4;(TX[k]=TX[k]||{})[key]=x;MA.forEach(function(m){if(m.pk===k)ap(m,key,x);});},undefined,function(){});})(key,FNM[k][key]);});
+// UV en coordonnées monde : taille Tw, rotation a, décalage, rapport h/l de la tuile
+function uvs(g,Tw,a,ou,ov,asp){var p=g.attributes.position,uv=new Float32Array(p.count*2),c=Math.cos(a),s=Math.sin(a);
+for(var i=0;i<p.count;i++){var x=p.getX(i),z=p.getZ(i);uv[2*i]=(x*c-z*s)/Tw+ou;uv[2*i+1]=(x*s+z*c)/(Tw*asp)+ov;}
+g.setAttribute('uv',new THREE.BufferAttribute(uv,2));}
+// 1) sol pavé de chaque bloc : taille, rotation, décalage et teinte différents + variations douces de luminosité
+L.forEach(function(l){
+var g=new THREE.PlaneGeometry(52.6,52.6,12,12);g.rotateX(-Math.PI/2);
+uvs(g,7+rn()*6,rn()*Math.PI,rn(),rn(),.5);
+var n=g.attributes.position.count,col=new Float32Array(n*3);for(var i=0;i<n;i++){var v=.86+rn()*.18;col[3*i]=col[3*i+1]=col[3*i+2]=v;}
+g.setAttribute('color',new THREE.BufferAttribute(col,3));
+var m=new THREE.Mesh(g,mat('A',.92+rn()*.14,1));m.position.set(l.b[0],-.02,l.b[1]);sc.add(m);});
+// 2) parvis en pavé (067) uniquement devant certaines entrées, entre la porte et le trottoir
+function patch(pts,Tw,a,tn,ou,ov){
+var c=pts.map(function(q){return new THREE.Vector2(q[0],q[1]);}),f=THREE.ShapeUtils.triangulateShape(c,[]),pos=[],ix=[];
+c.forEach(function(q){pos.push(q.x,.012,q.y);});
+f.forEach(function(t){var A=c[t[0]],B=c[t[1]],C=c[t[2]],cy=(B.y-A.y)*(C.x-A.x)-(B.x-A.x)*(C.y-A.y);if(cy>0)ix.push(t[0],t[1],t[2]);else ix.push(t[0],t[2],t[1]);});
+var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();uvs(g,Tw,a,ou,ov,1);
+var m=new THREE.Mesh(g,mat('B',tn,0));m.frustumCulled=false;sc.add(m);}
+function disc(cx,cz,r,a0,a1){var o=[],n=20;for(var i=0;i<=n;i++){var t=a0+(a1-a0)*i/n;o.push([cx+r*Math.cos(t),cz+r*Math.sin(t)]);}return o;}
+function rect(x0,z0,x1,z1){return [[x0,z0],[x1,z0],[x1,z1],[x0,z1]];}
+var W={};L.forEach(function(l){W[l.k||l.n]=l;});
+function D(k,fn){var l=W[k];if(!l)return;fn(l.x,l.z+l.d/2,l.b[1]+25.6,l.b[1]);}
+D('hop',function(x,zf,zr,b){var T=5.5,a=.785,t=1.05,u=rn(),v=rn();
+patch([[x-9,zf+.2],[x+9,zf+.2],[x+9,zf+4.5],[x+4,zf+4.5],[x+4,b+21.5],[x+8,zr],[x-8,zr],[x-4,b+21.5],[x-4,zf+4.5],[x-9,zf+4.5]],T,a,t,u,v);});
+D('Hôtel',function(x,zf,zr,b){var T=4.5,a=0,t=1.12,u=rn(),v=rn();
+patch(disc(x,zf+.2,9,0,Math.PI).map(function(q){return q;}),T,a,t,u,v);patch(rect(x-3,zf+8,x+3,zr),T,a,t,u,v);});
+D('just',function(x,zf,zr,b){var T=6.5,a=Math.PI/2,t=.96,u=rn(),v=rn();
+patch(rect(x-13,zf+.2,x+13,zf+5.5),T,a,t,u,v);patch(rect(x-4,zf+5,x+4,zr),T,a,t,u,v);});
+D('acad',function(x,zf,zr,b){var T=5,a=.35,t=1.02,u=rn(),v=rn(),L1=[],R1=[],n=14;
+for(var i=0;i<=n;i++){var q=i/n,cz=zf+.2+q*(zr-zf-.2),cx=x+1.4*Math.sin(q*Math.PI*2);L1.push([cx-2.6,cz]);R1.push([cx+2.6,cz]);}
+patch(L1.concat(R1.reverse()),T,a,t,u,v);patch(disc(x,zf+4.5,4.2,0,Math.PI*2).slice(0,20),T,a,t,u,v);});
+D('tour',function(x,zf,zr,b){var T=4,a=.6,t=1.15,u=rn(),v=rn();
+patch(disc(x,zf+6.6,6,0,Math.PI*2).slice(0,20),T,a,t,u,v);patch(rect(x-2.5,zf+10,x+2.5,zr),T,a,t,u,v);});
+D('Centre commercial',function(x,zf,zr,b){var T=7,a=0,t=1,u=rn(),v=rn();
+patch([[x-11,zf+.2],[x+11,zf+.2],[x+11,zf+6.2],[x+8,zf+9.2],[x-8,zf+9.2],[x-11,zf+6.2]],T,a,t,u,v);patch(rect(x-5,zf+9,x+5,zr),T,a,t,u,v);});
+D('stade',function(x,zf,zr,b){var T=6,a=Math.PI/2+.2,t=1.05,u=rn(),v=rn();
+patch([[x-9,zf+.2],[x+9,zf+.2],[x+15,zr],[x-15,zr]],T,a,t,u,v);});
 })();
-var PVG=new THREE.PlaneGeometry(52.6,52.6);PVG.setAttribute('uv2',PVG.attributes.uv);
-L.forEach(function(l){var m=new THREE.Mesh(PVG,PVM);m.rotation.x=-Math.PI/2;m.position.set(l.b[0],-.02,l.b[1]);sc.add(m);});
 var om=new THREE.Mesh(new THREE.PlaneGeometry(2000,2000),new THREE.MeshLambertMaterial({color:'#46703b'}));om.rotation.x=-Math.PI/2;om.position.y=-.05;sc.add(om);
 var D=new THREE.Object3D(),TC=new THREE.Color(),B1=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),LM=new THREE.MeshLambertMaterial();
 function IM(geo,n){var m=new THREE.InstancedMesh(geo,LM,n);m.frustumCulled=false;sc.add(m);return m;}
@@ -287,6 +322,24 @@ var AG2=new THREE.ShapeGeometry(sh);AG2.rotateX(-Math.PI/2);
 var AM=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
 var AI=new THREE.InstancedMesh(AG2,AM,AR.length);AI.frustumCulled=false;sc.add(AI);
 AR.forEach(function(a,i){put(AI,i,a[0],.045,a[1],1,1,1,Math.atan2(-a[2],-a[3]),WH);});fin(AI);
+})();
+// ===== CLÔTURES avec portails ouverts autour de certains bâtiments importants =====
+var FNC=[];
+(function(){
+var BG=new THREE.BoxGeometry(1,1,1).translate(0,.5,0),IT=[],IR='#2b2e34',ST='#cfc8b8',GL='#3a3d44';
+function run(ax,az,bx,bz){var dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(len<.5)return;var hz=Math.abs(dx)>=Math.abs(dz),sx=hz?len:.12,sz=hz?.12:len,mx=(ax+bx)/2,mz=(az+bz)/2,n=Math.max(1,Math.round(len/1.3));
+IT.push([mx,1.4,mz,sx,.12,sz,IR],[mx,.35,mz,sx,.12,sz,IR]);
+for(var i=0;i<=n;i++){IT.push([ax+dx*i/n,0,az+dz*i/n,.1,1.6,.1,IR]);}
+FNC.push({x:mx,z:mz,w:sx,d:sz});}
+function pil(x,z,h){IT.push([x,0,z,.6,h,.6,ST],[x,h,z,.8,.18,.8,ST]);}
+function fence(l){var b=l.b[1],cx=l.x,hw=Math.min(l.w/2+4,22),z0=Math.max(l.z-l.d/2-4,b-22),z1=b+22,gh=4.5,x0=cx-hw,x1=cx+hw;
+run(x0,z0,x1,z0);run(x0,z0,x0,z1);run(x1,z0,x1,z1);run(x0,z1,cx-gh,z1);run(cx+gh,z1,x1,z1);
+[[x0,z0],[x1,z0],[x0,z1],[x1,z1],[cx,z0],[x0,(z0+z1)/2],[x1,(z0+z1)/2]].forEach(function(q){pil(q[0],q[1],2.2);});
+[-1,1].forEach(function(sg){pil(cx+sg*gh,z1,2.6);var gx=cx+sg*(gh-.3);
+IT.push([gx,1.4,z1-1.8,.1,.12,3.6,GL],[gx,.35,z1-1.8,.1,.12,3.6,GL]);for(var i=0;i<5;i++)IT.push([gx,0,z1-.4-i*.8,.1,1.6,.1,GL]);});}
+L.forEach(function(l){var k=l.k||l.n;if(k==='maison'||k==='hop'||k==='just'||k==='acad'||k==='Hôtel')fence(l);});
+var FM2=new THREE.InstancedMesh(BG,new THREE.MeshLambertMaterial(),IT.length);FM2.frustumCulled=false;sc.add(FM2);
+IT.forEach(function(q,i){put(FM2,i,q[0],q[1],q[2],q[3],q[4],q[5],0,q[6]);});fin(FM2);
 })();
 var RG=new THREE.ConeGeometry(.7071,1,4).rotateY(Math.PI/4).translate(0,.5,0);
 var HW=IM(B1,HS.length),HR=IM(RG,HS.length);
@@ -414,7 +467,7 @@ function nearVeh(){var b=null,bd=7;VEH.forEach(function(v){var d=Math.hypot(pl.x
 function bump(v){var hit=0,r=v.r;
 var f=function(o){var hx=o.w/2+r,hz=o.d/2+r,dx=v.x-o.x,dz=v.z-o.z;if(Math.abs(dx)<hx&&Math.abs(dz)<hz){if(hx-Math.abs(dx)<hz-Math.abs(dz))v.x=o.x+(dx<0?-hx:hx);else v.z=o.z+(dz<0?-hz:hz);hit=1;}};
 HS.forEach(function(o){if(Math.abs(o.x-v.x)<16&&Math.abs(o.z-v.z)<16)f(o);});
-O.forEach(function(o){if(o.w>12&&Math.abs(o.x-v.x)<50&&Math.abs(o.z-v.z)<50)f(o);});
+O.forEach(function(o){if(o.w>12&&Math.abs(o.x-v.x)<50&&Math.abs(o.z-v.z)<50)f(o);});FNC.forEach(function(o){if(Math.abs(o.x-v.x)<o.w/2+8&&Math.abs(o.z-v.z)<o.d/2+8)f(o);});
 VEH.forEach(function(w){if(w!==v&&w.o.w)f(w.o);});PK.forEach(function(q){if(Math.abs(q.x-v.x)<10&&Math.abs(q.z-v.z)<10)f({x:q.x,z:q.z,w:2.2,d:4.6});});
 NP.forEach(function(q){if(Math.hypot(v.x-q.x,v.z-q.z)<r+.6){q.hold=1.5;hit=1;}});
 CR.forEach(function(c){var cx=c.h?c.pos:c.line+c.dir*2.3,cz=c.h?c.line+c.dir*2.3:c.pos;if(Math.abs(cx-v.x)<8&&Math.abs(cz-v.z)<8){var h0=hit;f({x:cx,z:cz,w:c.h?4.4:2,d:c.h?2:4.4});if(hit&&!h0)c.hold=1;}});
@@ -643,7 +696,7 @@ var dt=Math.min((now-last)/1000,.05);last=now;if(drive)drive(dt);var vy=tp?0:yaw
 if(!open){
 var mx=(keys['d']||keys['arrowright']?1:0)-(keys['q']||keys['a']||keys['arrowleft']?1:0)+joy.x,mz=(keys['s']||keys['arrowdown']?1:0)-(keys['z']||keys['w']||keys['arrowup']?1:0)+joy.y,m=Math.hypot(mx,mz);
 if(m>.05&&!DRV){var f=-mz,s=mx,wx=-Math.sin(vy)*f+Math.cos(vy)*s,wz=-Math.cos(vy)*f-Math.sin(vy)*s,rn=m>.7,k=Math.min(m,1)/m*(rn?9:4.2)*dt;pl.x+=wx*k;pl.z+=wz*k;ang+=AV(Math.atan2(wx,wz)-ang)*Math.min(1,dt*12);mv=1;}
-HS.forEach(function(o){if(Math.abs(o.x-pl.x)<12&&Math.abs(o.z-pl.z)<12)push(o);});O.forEach(function(o){if(o.w>12&&Math.abs(o.x-pl.x)<40&&Math.abs(o.z-pl.z)<40)push(o);});
+HS.forEach(function(o){if(Math.abs(o.x-pl.x)<12&&Math.abs(o.z-pl.z)<12)push(o);});O.forEach(function(o){if(o.w>12&&Math.abs(o.x-pl.x)<40&&Math.abs(o.z-pl.z)<40)push(o);});FNC.forEach(function(o){if(Math.abs(o.x-pl.x)<o.w/2+6&&Math.abs(o.z-pl.z)<o.d/2+6)push(o);});
 pl.x=Math.max(-176,Math.min(176,pl.x));pl.z=Math.max(-176,Math.min(176,pl.z));
 near=null;L.forEach(function(l){if(!l.E2&&Math.hypot(pl.x-l.dx,pl.z-l.dz)<5)near=l;});
 eb.style.display=near?'block':'none';if(near)eb.textContent='Entrer · '+near.i+' '+near.n+' (E)';
