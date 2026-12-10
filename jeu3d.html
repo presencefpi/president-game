@@ -667,7 +667,6 @@ ld('moto.glb',2.3,function(mk){MC.forEach(function(c){MT.push(mk(c));});});
 var SH=IM(B1,8),SG=IM(B1,8);SX.forEach(function(s,i){[1,-1].forEach(function(d,j){var k=i*2+j;put(SH,k,s,0,d*6.8,.3,3.2,.3,0,'#d9a62e');put(SG,k,s,3.2,d*6.8,1.8,.9,.25,0,'#2f6bd1');});});fin(SH);fin(SG);
 // ===== AJOUTS 3 : abris de bus, palmiers, bananiers, station, garage, panneaux & colonnes (pubs + lumière de nuit), clôtures, collisions =====
 // Pour tes propres pubs : mets l'image dans pub/ et ajoute son chemin ici (panneaux : 1424x1008 ; colonnes : portrait 820x1340).
-var PCOL=function(){};
 var ADS=['pub/pub_kondolo_1.jpg','pub/pub_smart_1.jpg','pub/pub_kondolo_2.jpg','pub/pub_smart_2.jpg'];
 var ADC=['pub/col_kondolo_1.jpg','pub/col_smart_1.jpg','pub/col_kondolo_2.jpg','pub/col_smart_2.jpg'];
 (function(){try{if(!THREE.GLTFLoader)return;
@@ -788,7 +787,6 @@ setInterval(function(){var R=tp?80:46;TRE.forEach(function(g){g.visible=Math.abs
 }catch(e){console.error('AJOUTS 3',e);}})();
 
 // ===== MÉTÉO : pluie dynamique (bruine / pluie / forte pluie), ciel nuageux, flaques, reflets sur l'asphalte =====
-var WXH=null;
 (function(){try{
 var V3=THREE.Vector3,CL=THREE.Color;
 // ---- pluie GPU (gouttes + éclaboussures) adaptée de rain.js (CC0, Tyrbo) pour three r128
@@ -926,6 +924,7 @@ if(IE)SV.forEach(function(c){c.visible=false;});};
 
 }catch(er){console.error(er);ext=null;}})();
 
+var PCOL=function(){};var WXH=null;
 function AV(a){return Math.atan2(Math.sin(a),Math.cos(a));}
 function frame(now){
 var dt=Math.min((now-last)/1000,.05);last=now;if(drive)drive(dt);var vy=tp?0:yaw,mv=0;
