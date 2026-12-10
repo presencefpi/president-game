@@ -848,10 +848,8 @@ function setW(n){cur.name=n;tgt=NAMES[n];}
 function ease(c,t,up,dn,dt){return c+(t-c)*(1-Math.exp(-dt/(t>c?up:dn)));}
 function pickAuto(){var r=Math.random(),p=cur.name;var n=r<.38?'clair':r<.52?'nuageux':r<.72?'bruine':r<.9?'pluie':'forte';if(n===p)n=p==='clair'?'nuageux':'clair';setW(n);timer=80+Math.random()*120;}
 var LAB={clair:'☀️ Dégagé',nuageux:'☁️ Nuageux',bruine:'🌦️ Bruine',pluie:'🌧️ Pluie',forte:'⛈️ Forte pluie'};
-var btn=document.createElement('button');btn.id='wxb';btn.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 210px);right:14px;width:64px;height:64px;border-radius:16px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);padding:0;z-index:4;font:30px/1 Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:center';document.body.appendChild(btn);
 var MODES=['auto','clair','bruine','pluie','forte'],MLAB={auto:'Auto',clair:'Clair',bruine:'Bruine',pluie:'Pluie',forte:'Forte'};
-function paint(){btn.innerHTML='<span>'+LAB[cur.name].split(' ')[0]+'</span><span style="font:11px system-ui,sans-serif;margin-top:2px">'+MLAB[mode]+'</span>';}
-btn.onclick=function(){mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];if(mode==='auto')timer=2;else setW(mode);paint();};paint();
+function paint(){}
 // ---- appelé à chaque image depuis frame() : ciel, lumière, pluie, flaques
 WXH={on:function(){return cur.rain>.05;},label:function(){return LAB[cur.name];},
 sky:function(dt,nk,now,inside){
