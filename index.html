@@ -28,7 +28,6 @@ canvas{display:block}
 #auth{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10}
 #msg,#amsg{min-height:20px;margin-top:10px;color:var(--gold);font-size:14px}
 </style>
-<script src="sw-register.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -212,6 +211,15 @@ function frame(now){
 var last=performance.now();hud();requestAnimationFrame(frame);
 }
 })();
+</script>
+<script>
+/* cache persistant : ressources gardées sur l'appareil, retéléchargées seulement si modifiées (voir sw.js) */
+(function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+function ask(){var w=navigator.serviceWorker.controller||r.active;if(!w)return;var k='pg_chk';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}w.postMessage({type:'check'});}
+if(navigator.serviceWorker.controller)ask();else navigator.serviceWorker.ready.then(ask);
+}).catch(function(){});});})();
 </script>
 </body>
 </html>
