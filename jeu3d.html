@@ -117,7 +117,7 @@ if(!A('ld')){var ld0=document.createElement('div');ld0.id='ld';ld0.style.cssText
 if(!window.THREE){loadJS('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',function(){start(name);},function(){loadJS('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',function(){start(name);},function(){fatal('Impossible de charger le moteur 3D.');});});return;}
 if(!THREE.GLTFLoader&&!window.__gl){window.__gl=1;loadJS('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js',function(){start(name);},function(){start(name);});return;}
 var cv=A('cv'),W,H,dpr,cam;
-var WXH=null,LAMPS=null,LNEAR={x:0,y:5.4,z:0,on:0},HLP=[],HLX=null; // déclarés ici (avant tout) : la météo et l'éclairage public les renseignent plus bas
+var WXH=null,LAMPS=null,LNEAR={x:0,y:5.4,z:0,on:0},HLP=[],HLX=null,IE=null; // déclarés ici (avant tout) : la météo et l'éclairage public les renseignent plus bas
 var S={cash:2,club:GD.fund,hp:70,en:60,min:540,car:true,xp:0,city:GD.club.city,wall:0,ct:(function(){try{return JSON.parse(localStorage.getItem('fp_ct')||'[]');}catch(e){return [];}})()};
 A('cname').textContent=GD.club.name;A('clogo').src=GD.logo;
 var seed=11;function R(){seed=(seed*16807)%2147483647;return seed/2147483647;}
@@ -579,7 +579,7 @@ for(var i=0;i<f[4];i++)for(var j=0;j<f[5];j++)bx(FM[n++],x0+(i+.5)*xw/f[4],0,z0+
 if(L0){bx(DK,r.x,0,r.z-r.d/2+t+3,Math.min(10,r.w*.4),1.1,2,'#8a5a3a');RG2.position.set(r.x,.14,r.z-r.d/2+t+6);RG2.visible=true;}else{DK.visible=false;RG2.visible=false;}}
 function vis(e,v){if(e.hs!==undefined){var h=e.h,i=e.hs,k=v?1:.001;put(HW,i,h.x,0,h.z,h.w*k,3.2*k,h.d*k,0,h.c);put(HR,i,h.x,3.2,h.z,(h.w+.8)*k,2.4*k,(h.d+.8)*k,0,h.r);fin(HW);fin(HR);}
 else if(e.mdl)e.mdl.visible=v;else e.hide.forEach(function(m){m.visible=v;});}
-var IE=null,inPrev=true;
+IE=null;var inPrev=true; // IE est déclaré tout en haut (visible par la boucle, la météo et les ajouts)
 ext=function(){var e=null;for(var i=0;i<EN.length;i++){var q=EN[i],r=q.r;if(Math.abs(pl.x-r.x)<r.w/2-q.t/2&&Math.abs(pl.z-r.z)<r.d/2-q.t/2){e=q;break;}}
 if(e!==IE){if(IE)vis(IE,true);if(e){inPrev=tp;if(!tp)A('cam').onclick();place(e);vis(e,false);IG.visible=true;}else{IG.visible=false;if(!inPrev&&tp)A('cam').onclick();}IE=e;}
 if(e&&e.l&&!open&&!DRV&&Math.hypot(pl.x-e.r.x,pl.z-(e.r.z-e.r.d/2+e.t+6))<4){near=e.l;eb.style.display='block';eb.textContent='Services · '+e.l.i+' '+e.l.n+' (E)';}};
@@ -787,18 +787,9 @@ setInterval(function(){var k=nk();NLS.forEach(function(f){f(k);});},500);
 setInterval(function(){var R=tp?80:46;TRE.forEach(function(g){g.visible=Math.abs(g.position.x-pl.x)<R&&Math.abs(g.position.z-pl.z)<R;});},400);
 }catch(e){console.error('AJOUTS 3',e);}})();
 
-// ===== AJOUTS 4 : éclairage public 3D (eclairage_public.glb) + lumière naturelle (lumiere_naturelle.jpg, version légère de l'EXR) =====
+// ===== AJOUTS 4 : éclairage public 3D (eclairage_public.glb) =====
 (function(){try{
 function dk(){var hr=(S.min%1440)/60,d=hr<5?.5:hr<7?.5*(7-hr)/2:hr<19?0:hr<21?.5*(hr-19)/2:.5;return Math.min(1,d*2);}
-// ---- lumière naturelle : ciel légèrement bleuté + environnement HDR pour tous les modèles 3D (PBR)
-var ENV={on:0,last:-9,t:0};
-hemi.color.set('#d6e6ff');
-try{new THREE.TextureLoader().load('lumiere_naturelle.jpg',function(tx){try{
-tx.mapping=THREE.EquirectangularReflectionMapping;tx.generateMipmaps=false;tx.minFilter=tx.magFilter=THREE.LinearFilter;
-var pm=new THREE.PMREMGenerator(ren),rt=pm.fromEquirectangular(tx);sc.environment=rt.texture;tx.dispose();pm.dispose();ENV.on=1;ENV.last=-9;
-}catch(e){console.warn('Lumière naturelle indisponible',e);}});}catch(e){}
-function envUpd(){if(!ENV.on)return;var cl=WXH&&WXH.cloud?WXH.cloud():0,v=.6*(1-.85*dk())*(1-.35*cl);ENV.t++;if(Math.abs(v-ENV.last)<.02&&ENV.t%6)return;ENV.last=v;
-sc.traverse(function(o){if(!o.isMesh||!o.material)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.isMeshStandardMaterial)m.envMapIntensity=v;});});}
 // ---- éclairage public : modèle 3D détaillé près du joueur, silhouette simple au loin (léger pour téléphone)
 var P=LAMPS&&LAMPS.pos;if(!P)return;
 var N=P.length,MAXN=14,LH=6.4,LY=5.4,hid={},im=null,lastX=1e9,lastZ=1e9,lastT=0;var dd=new THREE.Object3D();
@@ -817,8 +808,8 @@ new THREE.GLTFLoader().load('eclairage_public.glb',function(g){try{
 var mesh=null;g.scene.updateMatrixWorld(true);g.scene.traverse(function(n){if(n.isMesh&&!mesh)mesh=n;});if(!mesh)return;
 var geo=mesh.geometry.clone();geo.applyMatrix4(mesh.matrixWorld);geo.computeBoundingBox();var b=geo.boundingBox,s=LH/(b.max.y-b.min.y);
 geo.translate(-(b.max.x+b.min.x)/2,-b.min.y,-(b.max.z+b.min.z)/2);geo.scale(s,s,s);
-var mt=mesh.material;if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;}mt.metalness=.3;mt.needsUpdate=true;
-im=new THREE.InstancedMesh(geo,mt,MAXN);im.frustumCulled=false;im.count=0;sc.add(im);ENV.last=-9;lod(true);
+var mt=mesh.material;if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;}mt.metalness=0;mt.needsUpdate=true;
+im=new THREE.InstancedMesh(geo,mt,MAXN);im.frustumCulled=false;im.count=0;sc.add(im);lod(true);
 }catch(e){console.warn('Lampadaire 3D indisponible',e);}},undefined,function(){console.warn('eclairage_public.glb introuvable : lampadaires simples conservés');});
 function lod(force){var fx=pl.x,fz=pl.z;if(!force&&Math.abs(fx-lastX)+Math.abs(fz-lastZ)<2.5&&performance.now()-lastT<4000)return;lastX=fx;lastZ=fz;lastT=performance.now();
 var R=tp?70:55,c=[],k;for(k=0;k<N;k++){var ex=P[k][0]-fx,ez=P[k][1]-fz,d=ex*ex+ez*ez;if(d<R*R)c.push([d,k]);}
@@ -830,7 +821,7 @@ Object.keys(hid).forEach(function(kk){if(!sel[kk]){delete hid[kk];var p=P[kk];pu
 c.forEach(function(e,j){var kk=e[1],p=P[kk];if(!hid[kk]){hid[kk]=1;put(LAMPS.pole,kk,p[0],0,p[1],0,0,0,0,'#555d66');put(LAMPS.head,kk,p[0],6,p[1],0,0,0,0,'#ffffff');}
 dd.position.set(p[0],0,p[1]);dd.rotation.set(0,kk*1.7,0);dd.scale.set(1,1,1);dd.updateMatrix();im.setMatrixAt(j,dd.matrix);});
 im.count=c.length;im.instanceMatrix.needsUpdate=true;fin(LAMPS.pole);fin(LAMPS.head);}
-setInterval(function(){var n=dk(),cl=WXH&&WXH.cloud?WXH.cloud():0;var ins=!!IE;gM.opacity=Math.min(1,n*1.2)*(1-.2*cl);glow.visible=n>.04&&!ins;plM.opacity=n*.85;pools.visible=n>.04&&!ins;if(im)im.visible=!ins;LNEAR.on=n>.15?1:0;envUpd();},500);
+setInterval(function(){var n=dk(),cl=WXH&&WXH.cloud?WXH.cloud():0;var ins=!!IE;gM.opacity=Math.min(1,n*1.2)*(1-.2*cl);glow.visible=n>.04&&!ins;plM.opacity=n*.85;pools.visible=n>.04&&!ins;if(im)im.visible=!ins;LNEAR.on=n>.15?1:0;},500);
 setInterval(function(){lod(false);},400);
 }catch(e){console.error('AJOUTS 4',e);}})();
 

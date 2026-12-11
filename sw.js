@@ -7,7 +7,8 @@
 const FILES = 'pg-fichiers';          // ressources
 const META = 'pg-meta';               // manifeste + empreintes des fichiers en cache
 const MANIFEST = 'asset-manifest.json';
-const EVERY = 6 * 3600 * 1000;        // délai minimal entre deux vérifications de version
+const EVERY = 6 * 3600 * 1000;        // délai minimal entre deux vérifications de version (utilisation du jeu)
+const NAV_EVERY = 60 * 1000;          // au lancement d'une page : on s'assure d'avoir la dernière version des pages (manifeste de 2 Ko, au plus 1 fois / minute)
 const CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net'];   // bibliothèques versionnées (three.js) : gardées définitivement
 const BASE = new URL('./', self.registration.scope).href;
 const PASS = new Set([MANIFEST, 'sw.js']);                  // jamais mis en cache par nous
@@ -38,6 +39,7 @@ async function store(cache, key, res, st, r, hash) {
 }
 
 async function handle(req) {
+  if (req.mode === 'navigate') { try { await Promise.race([check(false, NAV_EVERY), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
   const url = new URL(req.url), r = rel(req.url), st = await load(), cache = await caches.open(FILES);
   const key = r !== null ? new Request(BASE + (r === '' ? 'index.html' : r.split('/').map(encodeURIComponent).join('/'))) : req;
   const want = r !== null && st.man ? st.man[r] : undefined;   // empreinte attendue (si le fichier est au manifeste)
@@ -56,9 +58,9 @@ async function handle(req) {
   return n;
 }
 
-async function check(force) {
+async function check(force, every) {
   const st = await load();
-  if (!force && Date.now() - st.last < EVERY) return { skipped: true };
+  if (!force && Date.now() - st.last < (every || EVERY)) return { skipped: true };
   st.last = Date.now(); flush();
   let man;
   try {

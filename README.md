@@ -9,7 +9,6 @@ Jeu 3D de président de club (three.js r128), jouable sur téléphone.
 
 ## Ressources ajoutées
 - `eclairage_public.glb` : lampadaires (textures réduites à 1024 px pour mobile).
-- `lumiere_naturelle.jpg` : version légère (69 Ko) de `lumière_naturelle_.exr` (24 Mo), utilisée comme lumière d'environnement. L'EXR d'origine n'est pas à mettre dans le dépôt.
 - `chien1.glb`, `chien2.glb` : chiens (le tien + ceux de PNJ et d'habitants), chargés seulement quand ils sont près de toi.
 - `pigeon.glb` : pigeons sur les trottoirs, ils s'envolent quand on approche.
 - `lampe_voiture.glb` : phares 3D des véhicules proches, la nuit.
