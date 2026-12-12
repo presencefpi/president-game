@@ -4,7 +4,7 @@
 Le cache des joueurs ne retélécharge alors QUE les fichiers dont l'empreinte a changé."""
 import hashlib, json, os, sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-SKIP_DIRS = {'.git', 'outils', 'node_modules'}
+SKIP_DIRS = {'.git', 'outils', 'node_modules', 'optionnel'}
 SKIP_FILES = {'asset-manifest.json', 'sw.js', 'README.md', '.gitignore'}
 SKIP_PREFIX = ('SAUVEGARDE-',)
 files = {}
