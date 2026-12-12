@@ -12,3 +12,9 @@ Jeu 3D de président de club (three.js r128), jouable sur téléphone.
 - `chien1.glb`, `chien2.glb` : chiens (le tien + ceux de PNJ et d'habitants), chargés seulement quand ils sont près de toi.
 - `pigeon.glb` : pigeons sur les trottoirs, ils s'envolent quand on approche.
 - `lampe_voiture.glb` : phares 3D des véhicules proches, la nuit.
+
+## Ajouter un PNJ (sans toucher au code)
+Dépose un fichier `pnj1.glb`, `pnj2.glb`, `pnj3.glb`… (ou `pnj-prenom.glb`) à la **racine du dépôt**. Au lancement suivant, chaque modèle remplace automatiquement un PNJ proche du joueur (il marche avec l'animation `Walk`, reste en `Idle` quand il s'arrête).
+- Le modèle doit être un **personnage animé avec squelette** (animations nommées `Idle` et `Walk`). Sinon il est ignoré et un message l'indique.
+- Les `.glb` compressés en meshopt fonctionnent (décodeur chargé automatiquement).
+- La liste est lue sur le dépôt GitHub (au plus toutes les 10 min) ; rien à régénérer. Les modèles lourds (100 000 triangles) ne sont affichés que près du joueur.

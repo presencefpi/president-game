@@ -25,6 +25,7 @@ async function load() {
   state.files = state.files || {};      // chemin -> empreinte du manifeste lors du téléchargement
   state.man = state.man || null;        // dernier manifeste connu {chemin: empreinte}
   state.last = state.last || 0;         // dernière vérification
+  state.t = state.t || {};              // dernière revérification des fichiers absents du manifeste (ajoutés à la main, ex. pnj*.glb)
   return state;
 }
 function flush() {                      // écriture groupée (évite des écritures à chaque requête)
@@ -35,7 +36,7 @@ const bcast = async msg => { for (const c of await self.clients.matchAll()) c.po
 
 async function store(cache, key, res, st, r, hash) {
   await cache.put(key, res.clone());
-  if (r !== null) { st.files[r] = hash || ''; flush(); }
+  if (r !== null) { st.files[r] = hash || ''; if (!hash) st.t[r] = Date.now(); flush(); }
 }
 
 async function handle(req) {
@@ -46,7 +47,14 @@ async function handle(req) {
   const hit = await cache.match(key);
   if (hit) {
     const fresh = want === undefined || st.files[r] === want;
-    if (fresh) return hit;                                         // déjà à jour : zéro téléchargement
+    if (fresh) {                                                   // déjà à jour : zéro téléchargement
+      // fichier absent du manifeste (ajouté sans régénérer) : on le revérifie en douce au plus 1 fois / 6 h (réponse 304 = presque rien téléchargé)
+      if (want === undefined && r !== null && /\.(glb|png|jpe?g|webp|json)$/i.test(r) && Date.now() - (st.t[r] || 0) > EVERY) {
+        st.t[r] = Date.now(); flush();
+        fetch(new Request(key.url, { cache: 'no-cache' })).then(n => { if (n.ok && n.status === 200) cache.put(key, n); }).catch(() => {});
+      }
+      return hit;
+    }
     try {                                                          // modifié : on ne retélécharge que celui-là
       const n = await fetch(new Request(key.url, { cache: 'reload' }));
       if (n.ok) { await store(cache, key, n, st, r, want); return n; }
