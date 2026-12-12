@@ -24,7 +24,7 @@
 "garage1.glb": "c951ef85152d",
 "hospital-1.glb": "38d9b89487ea",
 "index.html": "bab1769e2e9f",
-"jeu3d.html": "01048e20a79e",
+"jeu3d.html": "244923ccc758",
 "lampe_voiture.glb": "7b64e3193bde",
 "ma_maison.glb": "76c28a1175aa",
 "maison_campagne1.glb": "84670cd64be5",
@@ -58,5 +58,5 @@
 "textures/PavingStones149_2K-PNG_NormalGL.webp": "5b7228d1b445",
 "textures/PavingStones149_2K-PNG_Roughness.png": "668025c69d7d"
 },
-"version": "e5f2959bda"
+"version": "abed5dfb87"
 }
