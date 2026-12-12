@@ -25,6 +25,7 @@ async function load() {
   state.files = state.files || {};      // chemin -> empreinte du manifeste lors du téléchargement
   state.man = state.man || null;        // dernier manifeste connu {chemin: empreinte}
   state.last = state.last || 0;         // dernière vérification
+  state.e = state.e || {};              // ETag mémorisé de chaque fichier (revalidation 304 : rien à retélécharger si inchangé)
   state.t = state.t || {};              // dernière revérification des fichiers absents du manifeste (ajoutés à la main, ex. pnj*.glb)
   return state;
 }
@@ -36,9 +37,17 @@ const bcast = async msg => { for (const c of await self.clients.matchAll()) c.po
 
 async function store(cache, key, res, st, r, hash) {
   await cache.put(key, res.clone());
-  if (r !== null) { st.files[r] = hash || ''; if (!hash) st.t[r] = Date.now(); flush(); }
+  if (r !== null) { st.files[r] = hash || ''; if (!hash) st.t[r] = Date.now(); const et = res.headers && res.headers.get('ETag'); if (et) st.e[r] = et; flush(); }
 }
 
+// revalidation conditionnelle (If-None-Match) : 304 = fichier identique, on ne télécharge rien
+async function revalidate(cache, key, st, r, want) {
+  const et = st.e[r];
+  const n = await fetch(new Request(key.url, et ? { headers: { 'If-None-Match': et } } : { cache: 'reload' }));
+  if (n.status === 304) { if (want !== undefined) st.files[r] = want; st.t[r] = Date.now(); flush(); return null; }
+  if (n.ok && n.status === 200) { await store(cache, key, n, st, r, want); return n; }
+  return null;
+}
 async function handle(req) {
   if (req.mode === 'navigate') { try { await Promise.race([check(false, NAV_EVERY), new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
   const url = new URL(req.url), r = rel(req.url), st = await load(), cache = await caches.open(FILES);
@@ -51,11 +60,13 @@ async function handle(req) {
       // fichier absent du manifeste (ajouté sans régénérer) : on le revérifie en douce au plus 1 fois / 6 h (réponse 304 = presque rien téléchargé)
       if (want === undefined && r !== null && /\.(glb|png|jpe?g|webp|json)$/i.test(r) && Date.now() - (st.t[r] || 0) > EVERY) {
         st.t[r] = Date.now(); flush();
-        fetch(new Request(key.url, { cache: 'no-cache' })).then(n => { if (n.ok && n.status === 200) cache.put(key, n); }).catch(() => {});
+        revalidate(cache, key, st, r, undefined).catch(() => {});
       }
       return hit;
     }
     try {                                                          // modifié : on ne retélécharge que celui-là
+      // fichier jamais empreint jusque-là (ajouté à la main) : revalidation 304 ; fichier modifié : rechargement complet
+      if (st.files[r] === '' && st.e[r]) { const n = await revalidate(cache, key, st, r, want); return n || hit; }
       const n = await fetch(new Request(key.url, { cache: 'reload' }));
       if (n.ok) { await store(cache, key, n, st, r, want); return n; }
     } catch (e) {}
@@ -78,8 +89,8 @@ async function check(force, every) {
   } catch (e) { return { offline: true }; }
   const old = st.man, cache = await caches.open(FILES), changed = [], removed = [];
   for (const k of Object.keys(st.files)) {
-    if (!(k in man)) { removed.push(k); await cache.delete(new Request(BASE + k.split('/').map(encodeURIComponent).join('/'))); delete st.files[k]; }
-    else if (st.files[k] !== man[k]) changed.push(k);
+    if (!(k in man) && old && (k in old)) { removed.push(k); await cache.delete(new Request(BASE + k.split('/').map(encodeURIComponent).join('/'))); delete st.files[k]; }
+    else if (k in man && st.files[k] !== man[k]) changed.push(k);
   }
   st.man = man; flush();
   // pages principales modifiées : mises à jour tout de suite (elles seules) ; le reste se met à jour à la prochaine utilisation

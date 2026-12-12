@@ -18,3 +18,9 @@ Dépose un fichier `pnj1.glb`, `pnj2.glb`, `pnj3.glb`… (ou `pnj-prenom.glb`) �
 - Le modèle doit être un **personnage animé avec squelette** (animations nommées `Idle` et `Walk`). Sinon il est ignoré et un message l'indique.
 - Les `.glb` compressés en meshopt fonctionnent (décodeur chargé automatiquement).
 - La liste est lue sur le dépôt GitHub (au plus toutes les 10 min) ; rien à régénérer. Les modèles lourds (100 000 triangles) ne sont affichés que près du joueur.
+
+## Pluie
+Entièrement en Three.js (aucun fichier externe) : traînées de gouttes et éclaboussures animées côté CPU (centrées sur le joueur), routes mouillées + flaques avec reflets, ciel et ambiance qui s'assombrissent, 3 intensités (bruine, pluie, forte pluie), début et fin progressifs. Le bouton « Météo » (en haut à gauche) permet de tester : Auto → Bruine → Pluie → Forte pluie → Arrêt.
+
+## Cache
+Tous les modèles 3D et textures restent sur l'appareil après leur premier chargement. À chaque mise à jour, seuls les fichiers ajoutés ou modifiés sont téléchargés ; un fichier ajouté à la main (ex. un `pnj*.glb`) n'est jamais retiré du cache.
