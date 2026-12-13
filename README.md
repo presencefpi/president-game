@@ -24,3 +24,12 @@ Entièrement en Three.js (aucun fichier externe) : traînées de gouttes et écl
 
 ## Cache
 Tous les modèles 3D et textures restent sur l'appareil après leur premier chargement. À chaque mise à jour, seuls les fichiers ajoutés ou modifiés sont téléchargés ; un fichier ajouté à la main (ex. un `pnj*.glb`) n'est jamais retiré du cache.
+
+## Mise à jour 3
+- PNJ : `pnj3.glb`, `pnj4.glb` (ex-perso3), `pnj5.glb` (ex-perso1) chargés automatiquement, 2 variantes de couleur de vêtements chacun. Les PNJ prennent la place des PNJ en cubes proches du joueur.
+- Voiture VIP (`voiture_vip1.glb`) : choix au démarrage (section « Voiture du président ») ou achat à la Concession (−4 M€).
+- Bus VIP (`bus4.glb`) : choix « Autocar VIP » au démarrage, et 2 bus4 circulent en ville.
+- `voiture_vip2_trafic.glb` remplace 2 voitures du trafic et 4 voitures garées proches du joueur.
+- Roues qui tournent / braquent + clignotants (voitures VIP ; clignotants aussi sur le bus).
+- Poubelles (`poubelle.glb`) sur les trottoirs ; restaurant 3D (`restaurant.glb`).
+- Après avoir ajouté des fichiers : `python3 outils/generer-manifeste.py`.
