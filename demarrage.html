@@ -45,9 +45,10 @@ var seed=(Date.now()%2147483646)+1;function R(){seed=(seed*16807)%2147483647;ret
 function P(a){return a[Math.floor(R()*a.length)];}
 function f2(n){return (Math.round(n*100)/100).toString().replace('.',',');}
 var FUND=12;
-var G={pres:{name:'',skin:'#e8b894',suit:'#1d2a4d',tie:'#c9463d'},club:{name:'',city:'',nick:'',c1:'#c9463d',c2:'#f3efe4',pat:'stripes',shape:'shield',sym:'⚽'},stad:null,bus:null,coach:null,staff:[],squad:[]};
+var G={pres:{name:'',skin:'#e8b894',suit:'#1d2a4d',tie:'#c9463d'},club:{name:'',city:'',nick:'',c1:'#c9463d',c2:'#f3efe4',pat:'stripes',shape:'shield',sym:'⚽'},stad:null,bus:null,car:null,coach:null,staff:[],squad:[]};
 var STADS=[{id:'s1',n:'Terrain municipal',cap:1200,p:0.8},{id:'s2',n:'Petit stade',cap:2500,p:1.8},{id:'s3',n:'Stade régional',cap:4000,p:3.5}];
-var BUS=[{id:'b1',n:'Minibus 18 places',p:0.12},{id:'b2',n:'Autocar d’occasion',p:0.4}];
+var BUS=[{id:'b1',n:'Minibus 18 places',p:0.12},{id:'b2',n:'Autocar d’occasion',p:0.4},{id:'b3',n:'Autocar VIP grand confort',p:1.2}];
+var CARS=[{id:'k1',n:'Berline de ville',p:0.3},{id:'k2',n:'Voiture VIP de prestige',p:3.2}];
 var COACH=[{id:'c1',n:'Mateo Ibarra',d:'Offensif · note 60',p:0.15},{id:'c2',n:'Jack Hartley',d:'Équilibré · note 68',p:0.3},{id:'c3',n:'Luca Ferraro',d:'Défensif · note 75',p:0.5}];
 var STAFF=[{id:'t1',n:'Entraîneur adjoint',p:0.05},{id:'t2',n:'Préparateur physique',p:0.05},{id:'t3',n:'Médecin du club',p:0.06},{id:'t4',n:'Recruteur',p:0.04},{id:'t5',n:'Analyste vidéo',p:0.04}];
 var FN=['Mateo','Iker','Diego','Sergio','Liam','Jack','Harry','Callum','Luca','Matteo','Andrea','Nico','Lukas','Jonas','Felix','Max','Hugo','Théo','Maxime'];
@@ -118,24 +119,24 @@ setBar(p.name.trim().length<2?'Entre ton nom (2 lettres minimum).':'','Continuer
 function(){var c=G.club,ok=c.name.trim().length>=3&&c.city.trim().length>=2;app.innerHTML='<h1>Fonde ton club</h1><div class="row"><canvas id="cl" width="120" height="120"></canvas><canvas id="ck" width="120" height="120"></canvas></div><input data-k="club.name" placeholder="Nom du club" value="'+c.name.replace(/"/g,'')+'" maxlength="28"><span class="chip" data-a="idea">🎲 Idée de nom</span>'+citySel(c.city)+'<input data-k="club.nick" placeholder="Surnom (ex. Les Lions)" value="'+c.nick.replace(/"/g,'')+'" maxlength="20"><h3>Couleur principale</h3>'+CO.map(function(v){return sw('club.c1',v,c.c1);}).join('')+'<h3>Couleur secondaire</h3>'+CO.map(function(v){return sw('club.c2',v,c.c2);}).join('')+'<h3>Motif du maillot</h3>'+PAT.map(function(q){return chip('club.pat',q[0],q[1],c.pat);}).join('')+'<h3>Forme du logo</h3>'+SHP.map(function(q){return chip('club.shape',q[0],q[1],c.shape);}).join('')+'<h3>Symbole</h3>'+SYM.map(function(v){return chip('club.sym',v,v,c.sym);}).join('');
 setBar(ok?'':'Nom du club (3 lettres) et ville requis.','Continuer',ok,function(){go(3);});draw();},
 shop,
-function(){app.innerHTML='<h1>Tes cadeaux de bienvenue</h1><div class="item on"><div>🏠 <b>Villa de départ</b><small>Offerte. Plus tard, achète ou loue d’autres logements dans la ville et choisis où t’installer.</small></div></div><div class="item on"><div>🚗 <b>Berline de départ</b><small>Offerte. Tu pourras acheter d’autres voitures à la concession.</small></div></div><p class="mut">Ce sont tes premiers biens. Le reste, tu le gagneras avec ton club.</p>';
+function(){app.innerHTML='<h1>Tes cadeaux de bienvenue</h1><div class="item on"><div>🏠 <b>Villa de départ</b><small>Offerte. Plus tard, achète ou loue d’autres logements dans la ville et choisis où t’installer.</small></div></div><div class="item on"><div>🚗 <b>'+(G.car?G.car.n:'Berline de départ')+'</b><small>'+(G.car?'Achetée avec ton fonds de départ. Tu pourras en acheter d’autres à la concession.':'Offerte. Tu pourras acheter d’autres voitures à la concession.')+'</small></div></div><p class="mut">Ce sont tes premiers biens. Le reste, tu le gagneras avec ton club.</p>';
 setBar('','Voir mon championnat',true,function(){go(5);});},
 function(){var c=G.club,nm0=c.name.trim(),all=RIV.concat([nm0]);app.innerHTML='<h1>Ton club est prêt</h1><div class="row"><canvas id="cl" width="120" height="120"></canvas><canvas id="ck" width="120" height="120"></canvas></div><p><b>'+nm0+'</b> · '+c.city+(c.nick?' · '+c.nick:'')+'<br>Président : '+G.pres.name+'<br>Effectif : '+G.squad.length+' joueurs dont '+G.squad.filter(function(p){return p.y;}).length+' jeunes · Stade '+G.stad.cap+' places</p><h3>Division 3 · 20 clubs</h3><table>'+all.map(function(n,i){return '<tr'+(n===nm0?' class="me"':'')+'><td>'+(i+1)+'</td><td>'+n+'</td><td>0 pts</td></tr>';}).join('')+'</table><p class="mut">Objectif : monter en division 2. La montée impose d’agrandir le stade.</p>';
 setBar('','Entrer dans la ville',true,save);draw();}
 ];
-function cost(){return (G.stad?G.stad.p:0)+(G.bus?G.bus.p:0)+(G.coach?G.coach.p:0)+G.staff.reduce(function(a,b){return a+b.p;},0)+G.squad.reduce(function(a,b){return a+b.p;},0);}
+function cost(){return (G.stad?G.stad.p:0)+(G.bus?G.bus.p:0)+(G.car?G.car.p:0)+(G.coach?G.coach.p:0)+G.staff.reduce(function(a,b){return a+b.p;},0)+G.squad.reduce(function(a,b){return a+b.p;},0);}
 function shop(){var left=FUND-cost(),gk=G.squad.filter(function(p){return p.pos==='GK';}).length,n=G.squad.length;
 function it(a,sel,id,sub){return '<div class="item'+(sel?' on':'')+'" data-a="buy" data-t="'+a+'" data-v="'+id+'"><div class="row" style="flex-wrap:nowrap;gap:10px">'+(sub[3]?'<div class="th">'+sub[3]+'</div>':'')+'<div>'+sub[0]+'<small>'+sub[1]+'</small></div></div><div class="price">'+f2(sub[2])+' M€</div></div>';}
 var h='<h1>Ton fonds de départ</h1><p>Un héritage et des investisseurs te donnent <b>'+f2(FUND)+' M€</b>. Équipe ton club.</p><div class="item on" data-a="auto"><div>✨ <b>Recrutement conseillé</b><small>Choisit une équipe équilibrée pour toi</small></div></div><h3>Stade</h3>';
 STADS.forEach(function(s){h+=it('stad',G.stad&&G.stad.id===s.id,s.id,[s.n,s.cap+' places',s.p,stadImg(STADS.indexOf(s)+1)]);});
 h+='<h3>Bus de l’équipe</h3>';BUS.forEach(function(s){h+=it('bus',G.bus&&G.bus.id===s.id,s.id,[s.n,'Déplacements',s.p]);});
-h+='<h3>Entraîneur</h3>';COACH.forEach(function(s){h+=it('coach',G.coach&&G.coach.id===s.id,s.id,[s.n,s.d,s.p]);});
+h+='<h3>Voiture du président</h3><p class="mut">Facultatif : sans choix, tu gardes la berline de départ offerte.</p>';CARS.forEach(function(s){h+=it('car',G.car&&G.car.id===s.id,s.id,[s.n,s.id==='k2'?'La plus chère · voiture de prestige':'La moins chère · berline classique',s.p]);});h+='<h3>Entraîneur</h3>';COACH.forEach(function(s){h+=it('coach',G.coach&&G.coach.id===s.id,s.id,[s.n,s.d,s.p]);});
 h+='<h3>Staff technique</h3>';STAFF.forEach(function(s){h+=it('staff',G.staff.some(function(q){return q.id===s.id;}),s.id,[s.n,'',s.p]);});
 h+='<h3>Mercato · joueurs disponibles</h3>';var yh=0;MARKET.forEach(function(s){if(s.y&&!yh){yh=1;h+='<h3>Académie des jeunes (U19)</h3><p class="mut">Des talents à former : leur note progressera avec le temps.</p>';}h+=it('squad',G.squad.some(function(q){return q.id===s.id;}),s.id,[s.pos+' · '+s.n,s.age+' ans · note '+s.o+(s.y?' · potentiel '+s.pot:''),s.p]);});
 app.innerHTML=h;var miss=[];if(!G.stad)miss.push('un stade');if(!G.coach)miss.push('un entraîneur');if(n<24)miss.push((24-n)+' joueur(s)');if(gk<2)miss.push('2 gardiens');if(left<0)miss.push('budget dépassé');
 setBar('Trésorerie : <b>'+f2(left)+' M€</b> · Effectif : '+n+(miss.length?' · Il manque : '+miss.join(', '):''),'Continuer',!miss.length,function(){go(4);});}
 function auto(){G.squad=[];var need={GK:2,DF:6,MF:6,FW:4},sc=function(p){return p.o-p.p*12;};['GK','DF','MF','FW'].forEach(function(ps){MARKET.filter(function(p){return p.pos===ps&&!p.y;}).sort(function(a,b){return sc(b)-sc(a);}).slice(0,need[ps]).forEach(function(p){G.squad.push(p);});});MARKET.filter(function(p){return p.y;}).sort(function(a,b){return b.pot-a.pot;}).slice(0,24-G.squad.length).forEach(function(p){G.squad.push(p);});if(!G.stad)G.stad=STADS[1];if(!G.bus)G.bus=BUS[0];if(!G.coach)G.coach=COACH[1];if(!G.staff.length)G.staff=STAFF.slice(0,3);}
-var BYT={stad:STADS,bus:BUS,coach:COACH,staff:STAFF,squad:MARKET};
+var BYT={stad:STADS,bus:BUS,car:CARS,coach:COACH,staff:STAFF,squad:MARKET};
 function set(k,v){var a=k.split('.');G[a[0]][a[1]]=v;}
 app.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(!t)return;var a=t.dataset.a;
 if(a==='set'){set(t.dataset.k,t.dataset.v);rr();}
@@ -145,12 +146,21 @@ else if(a==='buy'){var ty=t.dataset.t,it=BYT[ty].filter(function(q){return q.id=
 if(ty==='staff'||ty==='squad'){var i=G[ty].findIndex(function(q){return q.id===it.id;});if(i>=0)G[ty].splice(i,1);else if(ty!=='squad'||G.squad.length<24)G[ty].push(it);}else G[ty]=(G[ty]&&G[ty].id===it.id)?null:it;rr();}});
 app.addEventListener('input',function(e){var k=e.target.dataset.k;if(k){set(k,e.target.value);draw();if(G.step===1||G.step===2){var b=$('#cta');if(b){var c=G.club,ok=G.step===1?G.pres.name.trim().length>=2:(c.name.trim().length>=3&&c.city.trim().length>=2);b.className='btn'+(ok?'':' dis');S[G.step]&&setBar('','Continuer',ok,function(){go(G.step+1);});}}}});
 app.addEventListener('change',function(e){if(e.target.tagName==='SELECT'){set(e.target.dataset.k,e.target.value);rr();}});
-function save(){var cv=document.createElement('canvas');cv.width=cv.height=128;drawLogo(cv,128);var d={v:1,pres:G.pres,club:G.club,logo:cv.toDataURL('image/png'),fund:+(FUND-cost()).toFixed(2),stad:G.stad,bus:G.bus,coach:G.coach,staff:G.staff,squad:G.squad,home:'Villa de départ',car:'Berline de départ',div:3,rivals:RIV,t:Date.now()};
+function save(){var cv=document.createElement('canvas');cv.width=cv.height=128;drawLogo(cv,128);var d={v:1,pres:G.pres,club:G.club,logo:cv.toDataURL('image/png'),fund:+(FUND-cost()).toFixed(2),stad:G.stad,bus:G.bus,coach:G.coach,staff:G.staff,squad:G.squad,home:'Villa de départ',car:(G.car?G.car.n:'Berline de départ'),carId:(G.car?G.car.id:null),div:3,rivals:RIV,t:Date.now()};
 var ok=true;try{localStorage.setItem('fp_game',JSON.stringify(d));}catch(e){ok=false;}
 app.innerHTML='<h1>Bienvenue, Président '+G.pres.name+' !</h1><p>'+(ok?'Ta partie est enregistrée.':'Impossible d’enregistrer sur cet appareil.')+'</p><p class="mut">Sur ton site, ce bouton t’emmène dans la ville 3D. Dans l’aperçu, rien ne s’ouvre.</p>';
 setBar('','Ouvrir la ville',true,function(){try{location.href='jeu3d.html';}catch(e){}});}
 go(0);
 })();
+</script>
+<script>
+/* cache persistant : ressources gardées sur l'appareil, retéléchargées seulement si modifiées (voir sw.js) */
+(function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
+addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+function ask(){var w=navigator.serviceWorker.controller||r.active;if(!w)return;var k='pg_chk';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}w.postMessage({type:'check'});}
+if(navigator.serviceWorker.controller)ask();else navigator.serviceWorker.ready.then(ask);
+}).catch(function(){});});})();
 </script>
 </body>
 </html>
