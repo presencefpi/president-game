@@ -158,7 +158,7 @@ go(0);
 (function(){if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;
 addEventListener('load',function(){navigator.serviceWorker.register('sw.js').then(function(r){
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
-function ask(){var w=navigator.serviceWorker.controller||r.active;if(!w)return;var k='pg_chk';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}w.postMessage({type:'check'});}
+function ask(){var w=navigator.serviceWorker.controller||r.active;if(!w)return;var k='pg_chk';try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');}catch(e){}w.postMessage({type:'check'});setTimeout(function(){w.postMessage({type:'precache'});},8000);}
 if(navigator.serviceWorker.controller)ask();else navigator.serviceWorker.ready.then(ask);
 }).catch(function(){});});})();
 </script>

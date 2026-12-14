@@ -8,7 +8,7 @@ navigator.serviceWorker.ready.then(function(reg){
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 function go(){var w=navigator.serviceWorker.controller||reg.active;if(!w)return;
 var urls=[];try{performance.getEntriesByType('resource').forEach(function(x){urls.push(x.name);});}catch(e){}
-w.postMessage({type:'adopt',urls:urls});w.postMessage({type:'sweep',force:force});}
+w.postMessage({type:'adopt',urls:urls});w.postMessage({type:'sweep',force:force});w.postMessage({type:'precache'});}
 if(document.readyState==='complete')setTimeout(go,9000);else addEventListener('load',function(){setTimeout(go,9000);});
 }).catch(function(){});
 })();

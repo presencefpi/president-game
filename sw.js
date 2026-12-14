@@ -101,6 +101,26 @@ async function check(force, every) {
   return { changed, removed, first: !old };
 }
 
+// Pré-chargement complet : à l'ouverture du jeu, tous les fichiers du manifeste (modèles 3D, textures, pubs, pages...) sont mis en cache en arrière-plan.
+// Aux ouvertures suivantes, seuls les fichiers dont l'empreinte a changé (ou nouveaux) sont téléchargés.
+let pcBusy = false;
+async function precache() {
+  if (pcBusy) return; pcBusy = true;
+  try {
+    const st = await load(); if (!st.man) await check(true);
+    const man = st.man || {}, cache = await caches.open(FILES), todo = [];
+    for (const r of Object.keys(man)) {
+      if (PASS.has(r) || !/\.(glb|png|jpe?g|webp|json|html|js|css|ogg|mp3|svg)$/i.test(r)) continue;
+      const key = new Request(BASE + r.split('/').map(encodeURIComponent).join('/'));
+      if (st.files[r] === man[r] && await cache.match(key)) continue;
+      todo.push([r, key]);
+    }
+    let i = 0;
+    const worker = async () => { while (i < todo.length) { const [r, key] = todo[i++]; try { const n = await fetch(new Request(key.url, { cache: 'reload' })); if (n.ok && n.status === 200) await store(cache, key, n, st, r, man[r]); } catch (e) {} } };
+    await Promise.all([worker(), worker(), worker()]);
+    flush(); bcast({ type: 'precached', n: todo.length });
+  } catch (e) {} finally { pcBusy = false; }
+}
 self.addEventListener('install', e => { e.waitUntil((async () => {
   // première installation : on récupère seulement le manifeste (quelques Ko) ; les fichiers arrivent à l'usage
   try { await check(true); } catch (e) {}
@@ -120,5 +140,6 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   const d = e.data || {};
   if (d.type === 'check') e.waitUntil(check(!!d.force).then(r => e.source && e.source.postMessage({ type: 'checked', result: r })));
+  if (d.type === 'precache') e.waitUntil(precache());
   if (d.type === 'clear') e.waitUntil((async () => { await caches.delete(FILES); await caches.delete(META); state = null; })());
 });
