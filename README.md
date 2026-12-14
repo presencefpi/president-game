@@ -33,3 +33,14 @@ Tous les modèles 3D et textures restent sur l'appareil après leur premier char
 - Roues qui tournent / braquent + clignotants (voitures VIP ; clignotants aussi sur le bus).
 - Poubelles (`poubelle.glb`) sur les trottoirs ; restaurant 3D (`restaurant.glb`).
 - Après avoir ajouté des fichiers : `python3 outils/generer-manifeste.py`.
+
+## Mise à jour 3b
+- PNJ : 7 variantes par modèle (vêtements, casquette/bonnet/bucket, cheveux, barbe, tatouages, chaîne, lunettes, teint, chaussures) ; ouvrier en 4 couleurs. Visibles jusqu'à 150 m.
+- Voitures VIP : roues (sens corrigé), braquage, clignotants lumineux ; 10 voitures garées VIP 2 jusqu'à 115 m ; `voiture_vip2_trafic.glb` fusionné (peu de draw calls).
+- Chemin `Pub/` corrigé (majuscule).
+
+## Mise à jour 4
+- Interface façon jeu mobile : carte de mission (haut gauche, `MISSION.set(titre,objectif)`), minimap + bouton téléphone à droite, joystick à gauche.
+- Téléphone tenu en main (inclinaison + main), le jeu reste visible derrière.
+- Conduite : volant tactile à gauche, pédales frein/accélérateur, compteur de vitesse, sélecteur R/P/D, clignotants gauche/droite, warning, klaxon.
+- Stade : `football-stadium.glb` remplace le stade en boîtes et le terrain peint au sol.
