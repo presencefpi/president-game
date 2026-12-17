@@ -20,15 +20,15 @@
 "chien1.glb": "a49b6b693a1e",
 "chien2.glb": "3ec1533ff804",
 "ciel.jpg": "8929f2d86309",
-"demarrage.html": "aac19711bc49",
+"demarrage.html": "06c4647504ac",
 "eclairage_public.glb": "c3938f21504d",
 "fence_panel.png": "d81f3e8db0e9",
 "football-stadium.glb": "8d7a8f7abc75",
 "garage1.glb": "c951ef85152d",
 "generer-manifeste.py": "84ce1e23e796",
 "hospital-1.glb": "38d9b89487ea",
-"index.html": "bab1769e2e9f",
-"jeu3d.html": "69c1002dd12f",
+"index.html": "bb01925d2901",
+"jeu3d.html": "c6d171b91857",
 "lampe_voiture.glb": "7b64e3193bde",
 "lumiere_naturelle.jpg": "711a10683b41",
 "ma_maison.glb": "76c28a1175aa",
@@ -52,7 +52,7 @@
 "president_character.glb": "bd41a1e7ee46",
 "restaurant.glb": "cdad764c2ac2",
 "station_ev.glb": "463bfa638afe",
-"sw-register.js": "a2cd6903662f",
+"sw-register.js": "f050cd798c22",
 "taxi1.glb": "5e5ae1efa551",
 "taxi2-1.glb": "7956401297f9",
 "textures/Asphalt_Color.jpg": "b4a679da01fe",
@@ -72,5 +72,5 @@
 "voiture_vip2.glb": "cde4c53aecd8",
 "voiture_vip2_trafic.glb": "0a443fcad8ba"
 },
-"version": "598dd5794a"
+"version": "49b608c69f"
 }
