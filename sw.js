@@ -116,7 +116,7 @@ async function precache() {
       todo.push([r, key]);
     }
     let i = 0;
-    const worker = async () => { while (i < todo.length) { const [r, key] = todo[i++]; try { const n = await fetch(new Request(key.url, { cache: 'reload' })); if (n.ok && n.status === 200) await store(cache, key, n, st, r, man[r]); } catch (e) {} } };
+    let done = 0; const worker = async () => { while (i < todo.length) { const [r, key] = todo[i++]; try { const n = await fetch(new Request(key.url, { cache: 'reload' })); if (n.ok && n.status === 200) await store(cache, key, n, st, r, man[r]); } catch (e) {} done++; bcast({ type: 'precache-progress', done: done, total: todo.length }); } };
     await Promise.all([worker(), worker(), worker()]);
     flush(); bcast({ type: 'precached', n: todo.length });
   } catch (e) {} finally { pcBusy = false; }
