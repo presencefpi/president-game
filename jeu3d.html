@@ -1235,7 +1235,7 @@ JB.forEach(function(j){var q=MG.jb[j[0]];if(q&&q.s===1&&d>=q.d+1){q.s=2;q.nm=FN[
 })();
 window.__eur=function(m){var a=Math.abs(m);return (m<0?'−':'')+(a>=1?(Math.round(a*100)/100+'').replace('.',',')+'M$':a>=.001?Math.round(a*1000)+'k$':Math.round(a*1e6)+'$');};
 (function(){var RX=/(\d+(?:[.,]\d+)?) ?(M|k)\$/g;function cv(t){return t.replace(RX,function(x,n,u){if(u==='k')return n+'k$';var v=parseFloat(n.replace(',','.'));return window.__eur(v).replace('−','');});}
-function fixN(n){if(n.nodeType===3){if(n.nodeValue.indexOf('$')>-1){var v=cv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')for(var c=n.firstChild;c;c=c.nextSibling)fixN(c);}
+function fixN(n){if(n.nodeType===3&&n.parentNode&&n.parentNode.id==='cash'&&/^[\d.,]+$/.test(n.nodeValue.trim())){var nx=n.nextSibling;n.nodeValue=window.__eur(parseFloat(n.nodeValue.replace(',','.')));if(nx&&nx.nodeType===3)nx.nodeValue=nx.nodeValue.replace(/^ ?M\$/,'');return;}if(n.nodeType===3){if(n.nodeValue.indexOf('$')>-1){var v=cv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')for(var c=n.firstChild;c;c=c.nextSibling)fixN(c);}
 function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fixN(m.target);else m.addedNodes.forEach(fixN);});}).observe(document.body,{childList:true,subtree:true,characterData:true});fixN(document.body);}
 if(document.body)go();else addEventListener('DOMContentLoaded',go);})();
 // ---- interface internet / emplois, Benji+, vie perso, sauvegardes, rappels
@@ -1328,8 +1328,8 @@ function who(){return [
 function sync(){who().forEach(function(w){var c=S.ct.filter(function(c){return c.n===w[1];})[0];if(!c)S.ct.push({n:w[1],num:w[2],call:'x_'+w[0]});else if(!c.call)c.call='x_'+w[0];});
 S.ct.forEach(function(c){if(!c.call)c.call='x_n'+c.num;});put('fp_ct',S.ct);}
 window.__addMsg=function(n,t){add(n,t);};
-function add(n,t,me){MS.push({n:n,t:t,me:me?1:0,u:me?0:1});MS=MS.slice(-80);put('fp_msg',MS);}
-window.__PH=function(id){sync();
+function add(n,t,me){for(var q=MS.length-1;q>=0;q--)if(MS[q].n===n){if(!me&&MS[q].t===t&&!MS[q].me)return;break;}MS.push({n:n,t:t,me:me?1:0,u:me?0:1});MS=MS.slice(-80);put('fp_msg',MS);}
+var PHP=window.__PH;window.__PH=function(id){if(!/^(msg|notif|th:)/.test(id)&&PHP)return PHP(id);sync();
 if(id==='notif')return '<h3>🔔 Notifications</h3>'+(NF.length?NF.map(function(x){return '<div class="vr"><span>'+x.t+'</span><small>'+x.h+'</small></div>';}).join(''):'<p class="mut">Aucune notification.</p>');
 if(id==='msg')return '<h3>💬 Messages</h3>'+S.ct.map(function(c,i){var u=MS.filter(function(m){return m.n===c.n&&m.u;}).length;return '<button class="pb" data-ap="th:'+i+'">'+c.n+(u?' 🔴 '+u:'')+'</button>';}).join('');
 var i=+id.slice(3),c=S.ct[i];if(!c)return '';MS.forEach(function(m){if(m.n===c.n)m.u=0;});put('fp_msg',MS);
