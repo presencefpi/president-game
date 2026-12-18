@@ -567,7 +567,7 @@ try{S.wall=+localStorage.getItem('fp_wall')||0;}catch(e){}
 function carV(){return VEH.filter(function(v){return v.id==='car';})[0];}
 function phg(id){var h='',cv0=carV();A('phk').textContent=A('clock').textContent;PC.style.background=WALLS[S.wall%6];
 if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M€</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M€</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
-else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
+else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['📅','Calendrier','cal'],['🌐','Internet','web'],['💼','Emplois','job'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
 else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi dans ta piscine.</p>';
 else if(id==='banque')h='<h3>💳 Compte personnel</h3><p style="font-size:28px;margin:4px 0"><b>'+S.cash+' M€</b></p><p class="mut">Essence, shopping, voyages, taxi, biens.</p><h3>🏟️ Compte du club</h3><p style="font-size:28px;margin:4px 0"><b>'+S.club+' M€</b></p><p class="mut">Réservé aux besoins du club.</p><button class="pb" data-act="t1">Club → perso : 0,1 M€</button><button class="pb" data-act="t2">Perso → club : 0,1 M€</button><div id="vm" class="mut"></div>';
 else if(id==='club')h='<h3>'+GD.club.name+'</h3><img src="'+GD.logo+'" width="72" alt=""><p>Division 3 · '+GD.club.city+'<br>Effectif : '+GD.squad.length+' joueurs<br>Stade : '+GD.stad.cap+' places<br>Entraîneur : '+GD.coach.n+'<br>Bus : '+GD.bus.n+'</p>';
@@ -577,7 +577,7 @@ else if(id==='obj')h='<h3>Objectifs</h3><p>🎯 Monter en division 2<br>🏟️ 
 else if(id==='voit')h='<h3>🚗 Ma voiture</h3>'+(cv0?'<p>Carburant : <b>'+Math.round(cv0.fuel)+'%</b></p>'+bar(Math.round(cv0.fuel),cv0.fuel<25?'#c9463d':'#4cc38a')+'<p class="mut">Plein à la station-service (0,2 M€ le plein, compte perso). En panne sèche, le dépanneur coûte 0,6 M€.</p><button class="pb" data-act="loc">📍 Localiser ma voiture</button><button class="pb" data-act="dep">🛟 Appeler le dépanneur (−0,6 M€)</button>':'<p class="mut">Voiture en cours de chargement…</p>')+'<div id="vm" class="mut"></div>';
 else if(id==='taxi')h='<h3>🚕 Taxi</h3><p class="mut">Un taxi arrive en quelques secondes, puis te demande ta destination. Course payée par le compte personnel.</p><button class="pb" data-act="taxi">Appeler un taxi</button>';
 else if(id==='ct')h='<h3>👥 Contacts</h3>'+(S.ct.length?S.ct.map(function(c){return '<div class="vr"><span>'+c.n+'</span><b>'+c.num+'</b>'+(c.call?'<button data-call="'+c.call+'">Appeler</button>':'')+'</div>';}).join(''):'<p class="mut">Aucun contact. Parle aux habitants et demande-leur leur numéro.</p>');
-else if((id==='msg'||id==='notif'||id.indexOf('th:')===0)&&window.__PH)h=window.__PH(id);
+else if(/^(msg|notif|cal|web|job|th:|wb:)/.test(id)&&window.__PH)h=window.__PH(id);
 else if(id==='voy')h='<h3>Voyages</h3><p class="mut">Tu es à '+S.city+'. Avion : 1 h 30, 0,05 M€. Voiture : 4 h, énergie −35.</p>'+WORLD.map(function(c){if(c===S.city)return '<div class="vr">📍 '+c+'</div>';if(cityNeed(c)>lvl())return '<div class="vr lk">🔒 '+c+' · niveau '+cityNeed(c)+'</div>';return '<div class="vr">'+c+'<span><button data-tv="'+c+'|a">✈️</button><button data-tv="'+c+'|c">🚗</button></span></div>';}).join('')+'<div id="vm" class="mut"></div>';
 else if(id==='reg')h='<h3>Fond d’écran</h3>'+WALLS.map(function(w,i){return '<span data-wall="'+i+'" style="display:inline-block;width:46px;height:46px;border-radius:10px;margin:4px;border:3px solid '+(i===S.wall%6?'#fff':'transparent')+';background:'+w+'"></span>';}).join('')+'<h3>Compte</h3><button class="pb" data-act="out">Se déconnecter</button><button class="pb" data-act="new">Nouvelle partie</button><div id="vm" class="mut"></div>';
 PC.innerHTML=h;}
@@ -798,7 +798,7 @@ var FN=['Mateo','Iker','Diego','Sergio','Liam','Jack','Harry','Callum','Luca','M
 var LN=['Ibarra','Valdés','Moreno','Ortega','Bennett','Hartley','Fenwick','Rossi','Ferraro','Conti','Keller','Brandt','Vogel','Moulin','Duval','Costa','Lindqvist','Navarro','Whitlock','Bellini','Diallo','Martin','Lopes','Mercier','Blanc','Okafor'];
 function rnd(a){return a[Math.floor(Math.random()*a.length)];}
 function R1(n){return Math.floor(Math.random()*n);}
-function fmt(m){var a=Math.abs(m);return (m<0?'−':'')+(a>=1?a.toFixed(2).replace('.',',')+' M€':Math.round(a*1000)+' k€');}
+function fmt(m){return window.__eur(m);}
 function r2(x){return Math.round(x*100)/100;}
 var DIVF=[0,3,1.8,1],TVF=[0,.12,.07,.04];
 var MG=null;
@@ -1024,11 +1024,12 @@ var CH=[
 {id:'barr',n:'M. Barrel',spi:3,b:'Tour d’affaires',dx:3,sc:function(){return 'a0';},show:function(){return MG.q.s>=4&&!MG.q.ad&&today()>=MG.q.t+1;}},
 {id:'marc',n:'Marcel',spi:2,b:'Stade',dx:5,sc:function(){return 'm0';},show:function(){return MG.q.s>=4;}},
 {id:'lea',n:'Léa Marchand',spi:1,b:'Stade',dx:-5,sc:function(){return 'j0';},show:function(){return MG.q.m1&&!MG.q.jDone;}}];
-function placeCh(c){var l=L.filter(function(q){return q.n===c.b;})[0];if(!l)return;c.x=l.x+c.dx;c.z=l.z+l.d/2+3.2;}
+function placeCh(c){var l=L.filter(function(q){return q.n===c.b||(c.b==='Stade'&&q.k==='stade');})[0];if(!l)return;c.x=l.x+c.dx;c.z=l.z+l.d/2+3.2;}
 CH.forEach(placeCh);
+var OUT=(function(){function o(sh,sat,lum){return{sh:sh,sat:sat,lum:lum,pat:0,hat:'none',hair:'#2a1c12',beard:0,tat:0,chain:0,av:0,skin:[.75,.6,.5],shoe:'#222222'};}return{x:o(0,.05,1.7),marc:o(0,.05,1.7),banq:o(210,1,.8),coach:o(120,1.2,1),real:o(320,1.1,1.1),barr:o(30,1.4,1.1),lea:o(270,1,1),valm:o(0,.05,.4),capt:o(0,1.4,1),ultr:o(60,1.4,1.1)};})();
 function fallbackChar(c){var g=new THREE.Group();function part(geo,col,y){var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col}));m.position.y=y;g.add(m);}
 part(new THREE.BoxGeometry(.5,.8,.3),'#2c3e66',.4);part(new THREE.BoxGeometry(.7,.75,.4),['#e05d44','#3e7bd1','#f2b134','#7a4fa3','#2e9e6b'][c.spi%5],1.17);part(new THREE.SphereGeometry(.26,12,10),'#8d5a3b',1.82);g.position.set(c.x,0,c.z);sc.add(g);return{obj:g,foot:0,mx:null};}
-function spawnAll(){CH.forEach(function(c){if(c.m&&!c.fb)return;var real=null;if(window.__spawnChar&&window.__PGready&&window.__PGready('pnj3.glb')&&c.st!=='leave')real=window.__spawnChar('pnj3.glb',c.spi,c.x,c.z,0);
+function spawnAll(){CH.forEach(function(c){if(c.m&&!c.fb)return;var real=null;if(window.__spawnChar&&window.__PGready&&window.__PGready('pnj4.glb')&&c.st!=='leave')real=window.__spawnChar('pnj4.glb',OUT[c.id]||OUT.x,c.x,c.z,0);
 if(real){if(c.fb)sc.remove(c.m.obj);if(c.st==='gone')real.obj.visible=false;c.m=real;c.fb=0;}else if(!c.m&&c.x!==undefined){c.m=fallbackChar(c);c.fb=1;}else return;
 c.px=c.x;c.pz=c.z;if(!c.o){c.o={x:c.x,z:c.z,w:.9,d:.9};FNC.push(c.o);}});}
 function leaveC(c){if(!c.m||c.st==='leave'||c.st==='gone')return;c.st='leave';var dir=(c.x-pl.x)>=0?1:-1;c.tx=Math.max(-170,Math.min(170,c.x+dir*46));c.tz=c.z;if(window.__playChar&&!c.fb)window.__playChar(c.m,'Walk');}
@@ -1188,6 +1189,55 @@ if(LV.min>=90+LV.extra)endLive();};
 endLive=function(){var plan=LV.plan,away=!LV.sd;plan.gf=LV.mh;plan.gg=LV.ma;plan.ev=LV.goals;sc.remove(LG);if(window.__crd){sc.remove(window.__crd);window.__crd=null;}A('lv').remove();back.style.display='none';LV=null;if(!away){open=null;pg.visible=true;}playDay(plan);MG.q.m1=1;
 var res='Coup de sifflet final : '+GD.club.name+' '+plan.gf+'–'+plan.gg+' '+plan.opp+'.';
 if(away||open){notify('🏁 '+res);chk();}else{SC.fin=D('Marcel','Responsable du stade',res,[ok('À demain.',null,function(){chk();})]);say('fin');}};
+// ---- calendrier, internet, emplois, location du stade
+(function(){
+function sv(){save();}
+MG.hist=MG.hist||[];if(MG.fol===undefined)MG.fol=120;MG.jb=MG.jb||{};MG.fd=MG.fd||0;
+var JB=[['sec','Secrétaire (bureau)',.03,'gère vos rendez-vous : +10k€ par jour'],['avo','Avocat (bureau)',.05,'amendes et litiges divisés par deux'],['cpt','Comptable (bureau)',.04,'économise 10k€ par match'],['maj','Majordome (maison)',.03,'+10 énergie chaque jour'],['cui','Cuisinier (maison)',.03,'+3 santé chaque jour']],
+FN=['Samuel','Aïcha','Pierre','Nadia','Joël','Claire','Moussa','Julie','Paul','Sarah'],LN=['Mbala','Dupont','Kasongo','Martin','Lukaku','Moreau','Ilunga','Bernard'];
+function has(k){return !!(MG.jb[k]&&MG.jb[k].s===3);}
+function inOff(){return !!(MG.office&&!MG.office.late&&IE&&IE.l&&IE.l.k==='tour');}
+var RV=['Rendez-vous avec un sponsor','Appel du banquier','Visite d’un agent de joueurs','Réunion avec le service communication','Entretien avec un supporter influent','Déjeuner avec un élu de la ville'];
+function jobCost(){return JB.reduce(function(a,j){return a+(MG.jb[j[0]]&&MG.jb[j[0]].s===3?j[2]:0);},0);}
+function fix(n){return Math.round(n*100)/100;}
+function seed(){var x=(today()+1)*9301+MG.sea*49297;return function(){x=(x*9301+49297)%233280;return x/233280;};}
+function rumors(){var r=seed(),T=GD.rivals.length?GD.rivals:['Rovers'],P=MG.sq.map(function(p){return p.n;}),out=[],
+tp=[function(){return '🔥 Selon nos sources, '+T[Math.floor(r()*T.length)]+' prépare une offre pour '+P[Math.floor(r()*P.length)]+'.';},function(){return '💸 '+GD.club.name+' serait sur la piste d’un milieu de terrain de '+T[Math.floor(r()*T.length)]+'.';},function(){return '🕵️ '+P[Math.floor(r()*P.length)]+' ne serait pas contre un départ cet hiver.';},function(){return '📈 Le président '+GD.pres.name+' voudrait recruter un nouveau gardien.';},function(){return '🤝 '+T[Math.floor(r()*T.length)]+' et '+T[Math.floor(r()*T.length)]+' discutent d’un échange de joueurs.';},function(){return '❓ Rumeur : un jeune talent de l’académie attire les recruteurs.';}];
+for(var i=0;i<5;i++)out.push(tp[Math.floor(r()*tp.length)]());return out;}
+function next(k){var o=GD.rivals;return{opp:o[(k*7+MG.sea*3)%o.length],home:k%2===0};}
+window.__PH=function(id){
+if(id==='cal'){if(!inOff())return '<h3>📅 Calendrier</h3><p class="mut">Le calendrier est disponible uniquement dans votre bureau (Tour d’affaires). Louez-en un et rendez-vous-y.</p>';var h='<h3>📅 Calendrier</h3><p class="mut">Stade loué : 0,03 M€ par match à domicile (compte club).</p><b>Prochains matchs</b>';
+for(var k=MG.md;k<Math.min(38,MG.md+5);k++){var f=next(k);h+='<div class="vr"><span>J'+(k+1)+' · '+(f.home?'domicile':'extérieur')+'</span><b>'+f.opp+'</b></div>';}
+h+='<br><b>Rendez-vous du jour</b>'+(MG.rv&&MG.rv.length?MG.rv.map(function(t){return '<div class="vr"><span>'+t+'</span><b>'+(has('sec')?'✅ géré':'à gérer')+'</b></div>';}).join(''):'<p class="mut">Rien de prévu.</p>')+'<br><b>Résultats</b>'+(MG.hist.length?MG.hist.slice(-8).reverse().map(function(m){return '<div class="vr"><span>J'+m.j+' · '+(m.h?'dom.':'ext.')+' '+m.o+'</span><b>'+m.a+' – '+m.b+'</b></div>';}).join(''):'<p class="mut">Aucun match joué.</p>');return h;}
+if(id==='web')return '<h3>🌐 Internet</h3><button class="pb" data-ap="wb:r">🗞️ Rumeurs de mercato</button><button class="pb" data-ap="wb:p">👤 Ma page · '+MG.fol+' abonnés</button>';
+if(id==='wb:r')return '<h3>🗞️ Mercato</h3>'+rumors().map(function(t){return '<p>'+t+'</p>';}).join('')+'<button class="pb" data-ap="web">◀ Retour</button>';
+if(id==='wb:p'){var d=today(),pp=MG.pp||(MG.pp={});return '<h3>👤 '+GD.pres.name+'</h3><p>Président · '+GD.club.name+'</p><p style="font-size:26px;margin:4px 0"><b>'+MG.fol+'</b> abonnés</p><button class="pb" data-post="pre">'+(pp.pre===d?'✅ Message d’avant-match publié':canPlay()?'✍️ Publier avant le match':'Avant-match : match déjà joué')+'</button><button class="pb" data-post="post">'+(pp.post===d?'✅ Message d’après-match publié':MG.lastPlay===d?'✍️ Publier après le match':'Après-match : pas encore de match')+'</button>'+(MG.posts&&MG.posts.length?'<h3>Publications</h3>'+MG.posts.slice(0,3).map(function(t){return '<p>'+t+'</p>';}).join(''):'')+'<button class="pb" data-ap="web">◀ Retour</button>';}
+if(id==='job'){return '<h3>💼 Offres d’emploi</h3><p class="mut">Publiez une offre (0,01 M€), un candidat répond le lendemain. Salaire payé à chaque match.</p>'+JB.map(function(j){var q=MG.jb[j[0]]||{s:0},b;
+if(q.s===3)b='<b>✅ '+q.nm+'</b>';else if(q.s===2)b='<b>'+q.nm+'</b> <button data-jb="'+j[0]+'|h">Embaucher</button> <button data-jb="'+j[0]+'|n">Refuser</button>';else if(q.s===1)b='<small>Offre publiée…</small>';else b='<button data-jb="'+j[0]+'|p">Publier</button>';
+return '<div class="vr"><span>'+j[1]+'<br><small>'+j[2]+' M€/match · '+j[3]+'</small></span>'+b+'</div>';}).join('');}
+return '';};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-jb],[data-post]');if(!b)return;
+if(b.dataset.post){var d=today(),pp=MG.pp||(MG.pp={}),k=b.dataset.post,L2=MG.hist[MG.hist.length-1],w=L2&&MG.lastPlay===d?(L2.a>L2.b?2:L2.a===L2.b?1:0):1,t,g;
+if(k==='pre'&&pp.pre!==d&&canPlay()){pp.pre=d;g=Math.round(10+MG.fans/8+Math.random()*8);MG.morale=Math.min(100,MG.morale+1);t='« Gros match aujourd’hui, tous au stade ! » (+'+g+')';}
+else if(k==='post'&&pp.post!==d&&MG.lastPlay===d){pp.post=d;g=[6,14,34][w]+Math.round(Math.random()*8);t=['« Déçu, mais on se relèvera. » ','« Un point, on continue. » ','« Victoire ! Merci aux supporters ! » '][w]+'(+'+g+')';}
+if(t){MG.fol+=g;(MG.posts=MG.posts||[]).unshift('📝 '+t);MG.posts.length=Math.min(MG.posts.length,10);sv();}return phg('wb:p');}
+var q=b.dataset.jb.split('|'),id=q[0],o=MG.jb[id]||(MG.jb[id]={s:0});
+if(q[1]==='p'){if(S.club<.01){notify('Compte club insuffisant.');return;}S.club=fix(S.club-.01);o.s=1;o.d=today();}
+else if(q[1]==='h'){o.s=3;notify('✅ '+o.nm+' rejoint le club.');}else{o.s=0;}
+sv();phg('job');});
+var _e=endLive;endLive=function(){var pl2=LV.plan;_e();MG.hist.push({j:MG.md,h:pl2.home,o:pl2.opp,a:pl2.gf,b:pl2.gg});
+if(pl2.home){S.club=fix(S.club-.03);}S.club=fix(S.club-jobCost());
+if(has('cpt'))S.club=fix(S.club+.01);
+MG.fol+=Math.round((pl2.gf>pl2.gg?40:pl2.gf===pl2.gg?15:5)*(1+MG.fans/100));sv();};
+setInterval(function(){try{var d=today();if(MG.fl!==d){MG.fl=d;MG.fol+=Math.round(2+MG.fans/12+MG.fol*.01);var n=1+Math.floor(Math.random()*2);MG.rv=[];for(var r=0;r<n;r++)MG.rv.push(RV[Math.floor(Math.random()*RV.length)]);
+if(has('maj'))S.en=Math.min(100,S.en+10);if(has('cui'))S.hp=Math.min(100,S.hp+3);if(has('sec')){S.club=fix(S.club+.01);notify('📅 Votre secrétaire a géré '+n+' rendez-vous (+10k€).');}}
+JB.forEach(function(j){var q=MG.jb[j[0]];if(q&&q.s===1&&d>=q.d+1){q.s=2;q.nm=FN[Math.floor(Math.random()*FN.length)]+' '+LN[Math.floor(Math.random()*LN.length)];notify('💼 Candidature reçue : '+q.nm+' ('+j[1]+')');}});sv();}catch(x){}},4000);
+})();
+window.__eur=function(m){var a=Math.abs(m);return (m<0?'−':'')+(a>=1?(Math.round(a*100)/100+'').replace('.',',')+'M€':a>=.001?Math.round(a*1000)+'k€':Math.round(a*1e6)+'€');};
+(function(){var RX=/(\d+(?:[.,]\d+)?) ?(M|k)€/g;function cv(t){return t.replace(RX,function(x,n,u){if(u==='k')return n+'k€';var v=parseFloat(n.replace(',','.'));return window.__eur(v).replace('−','');});}
+function fixN(n){if(n.nodeType===3){if(n.nodeValue.indexOf('€')>-1){var v=cv(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}}else if(n.nodeType===1&&n.tagName!=='SCRIPT'&&n.tagName!=='STYLE')for(var c=n.firstChild;c;c=c.nextSibling)fixN(c);}
+function go(){new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')fixN(m.target);else m.addedNodes.forEach(fixN);});}).observe(document.body,{childList:true,subtree:true,characterData:true});fixN(document.body);}
+if(document.body)go();else addEventListener('DOMContentLoaded',go);})();
 // ---- tutoriel
 function tuto(){if(MG.tuto)return;var steps=[['#mis','Ta mission en cours, avec le chapitre et l’objectif. « Placer un repère » te montre où aller sur la carte.'],['#mm','La mini-carte : touche-la pour ouvrir la grande carte et poser un repère.'],['#phb','Ton téléphone : carte, taxi, banque, contacts… Le Bureau n’y fonctionne que depuis ton bureau loué.'],['#stick','Le joystick pour te déplacer. Plus tu l’inclines, plus tu avances.'],['#runb','Maintiens « Courir » pour accélérer.'],['#cam','Change de caméra (dessus ou 3e personne) et zoome avec + et −.']],i=0,ov=document.createElement('div');ov.id='tuto';document.body.appendChild(ov);open='tuto';
 function show(){while(i<steps.length&&!document.querySelector(steps[i][0]))i++;if(i>=steps.length){ov.remove();open=null;MG.tuto=1;save();refresh();return;}var el=document.querySelector(steps[i][0]),r=el.getBoundingClientRect();ov.innerHTML='<div class="tspot" style="left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px"></div><div class="tcard"><small>Petit tutoriel · '+(i+1)+'/'+steps.length+'</small><p>'+steps[i][1]+'</p><button class="mb" id="tn">'+(i<steps.length-1?'Suivant':'C’est parti !')+'</button><button class="mb gh" id="ts">Passer</button></div>';A('tn').onclick=function(){i++;show();};A('ts').onclick=function(){i=steps.length;show();};}
@@ -1225,7 +1275,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-sms]
 setTimeout(function(){var w=who().filter(function(w){return w[1]===c.n;})[0];add(c.n,/Merci/.test(t)?'Avec plaisir, président !':(w?w[3]:'Salut président ! Tout va bien, merci.'));notify('💬 Nouveau message de '+c.n);},1500);});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-call]');if(!b||open==='dlg'||b.dataset.call.indexOf('x_')!==0)return;var id=b.dataset.call.slice(2);
 var c=S.ct.filter(function(c){return c.call===b.dataset.call;})[0];if(!c)return;var w=who().filter(function(w){return w[1]===c.n;})[0];curCh=null;
-if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('J’arrive au stade.',null,function(){if(DRV){notify('Descendez d’abord de la voiture.');return;}var c=chp('marc');pl.x=c.x;pl.z=c.z+2;setTimeout(function(){say('m0');},300);},function(){return canPlay();}),ok('Jouez sans moi.',null,function(){startLive();if(LV){A('lvx').click();}},function(){return canPlay();}),ok('Raccrocher.',null)]);}
+if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('J’arrive au stade.',null,function(){if(DRV){notify('Descendez d’abord de la voiture.');return;}var c=chp('marc')||{x:window.__stade.gate.x+5,z:window.__stade.gate.z+4};pl.x=c.x;pl.z=c.z+2;setTimeout(function(){say('m0');},300);},function(){return canPlay();}),ok('Jouez sans moi.',null,function(){startLive();if(LV){A('lvx').click();}},function(){return canPlay();}),ok('Raccrocher.',null)]);}
 else SC.tel=D(c.n,'Au téléphone','Allô président ! '+(w?w[3]:'Content de vous entendre.'),[ok('Raccrocher.',null)]);
 say('tel');});
 var last=-1;setInterval(function(){sync();if(!open&&today()!==last&&canPlay()){last=today();var k='fp_msgday',d=MG.sea+'/'+MG.md+'/'+last;try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}add('Marcel (stade)','Président, le match peut se jouer aujourd’hui. Appelez-moi !');notify('💬 Message de Marcel');}},3000);
@@ -1315,7 +1365,7 @@ return w;};
 STG.w=function(){return null;};
 // chaque minute de jeu : rappels, fin de chapitre, repères toujours à jour
 var _h=-1,_d=-1,_ms=-1,hint4=0;
-setInterval(function(){try{if(MG.q.shadyT&&today()>=MG.q.shadyT){MG.q.shadyT=0;var f=Math.min(S.cash,.1);S.cash=r2(S.cash-f);logI('Contrôle fiscal suite à l’arrangement avec M. Valmont : amende '+fmt(f)+'.');notify('⚠ Contrôle fiscal : amende de '+fmt(f)+' (arrangement discret).');}
+setInterval(function(){try{if(MG.q.shadyT&&today()>=MG.q.shadyT){MG.q.shadyT=0;var f=Math.min(S.cash,MG.jb&&MG.jb.avo&&MG.jb.avo.s===3?.05:.1);S.cash=r2(S.cash-f);logI('Contrôle fiscal suite à l’arrangement avec M. Valmont : amende '+fmt(f)+'.');notify('⚠ Contrôle fiscal : amende de '+fmt(f)+' (arrangement discret).');}
 if(MG.q.c===7&&played()>=(MG.q.endM||0)&&!open&&!DRV&&!IE&&!LV){say('ch3');}
 if(MG.q.s===4&&!MG.q.m1&&!hint4){var mm=chp('marc');if(mm&&Math.hypot(pl.x-mm.x,pl.z-mm.z)<45){hint4=1;notify('📣 Marcel te fait signe devant l’entrée sud du stade.');}}
 var h=hr(),d=today();if(h!==_h||d!==_d||MG.md!==_ms){_h=h;_d=d;_ms=MG.md;refresh();}
@@ -1882,7 +1932,7 @@ return m;}
 function clipAn(an,key){var r=null;an.forEach(function(c){if(c.name.toLowerCase()===key&&!r)r=c;});if(r)return r;an.forEach(function(c){if(c.name.toLowerCase().indexOf(key)>=0&&!r)r=c;});return r;}
 window.__playChar=function(m,n){play(m,n);};
 window.__PGready=function(n){return !!(window.__PNJG&&window.__PNJG[n]);};
-window.__spawnChar=function(name,spi,x,z,ry){var G=window.__PNJG&&window.__PNJG[name];if(!G)return null;var sp=Object.assign({},SPK[spi%SPK.length]);var cl=makeVariantSk(G.g,sp);var m=mkModel(name,cl,G.g.animations,true);m.obj.visible=true;m.obj.position.set(x,m.foot,z);m.obj.scale.setScalar(m.k);m.obj.rotation.y=ry||0;m.obj.traverse(function(o){if(o.isMesh)o.frustumCulled=false;});return m;};
+window.__spawnChar=function(name,spi,x,z,ry){var G=window.__PNJG&&window.__PNJG[name];if(!G)return null;var sp=Object.assign({},typeof spi==='object'?spi:SPK[spi%SPK.length]);var cl=makeVariantSk(G.g,sp);var m=mkModel(name,cl,G.g.animations,true);m.obj.visible=true;m.obj.position.set(x,m.foot,z);m.obj.scale.setScalar(m.k);m.obj.rotation.y=ry||0;m.obj.traverse(function(o){if(o.isMesh)o.frustumCulled=false;});return m;};
 function loadOne(name,next){var ld=new THREE.GLTFLoader();if(ld.setMeshoptDecoder&&window.MeshoptDecoder)ld.setMeshoptDecoder(window.MeshoptDecoder);
 ld.load(enc(name),function(g){try{var sk=false;g.scene.traverse(function(o){if(o.isSkinnedMesh)sk=true;if(o.isMesh){o.frustumCulled=false;(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.encoding=THREE.LinearEncoding;if(m.isMeshStandardMaterial)m.metalness=Math.min(m.metalness||0,.1);});}});
 if(!sk){next();return;}
