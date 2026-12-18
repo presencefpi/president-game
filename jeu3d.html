@@ -567,7 +567,7 @@ try{S.wall=+localStorage.getItem('fp_wall')||0;}catch(e){}
 function carV(){return VEH.filter(function(v){return v.id==='car';})[0];}
 function phg(id){var h='',cv0=carV();A('phk').textContent=A('clock').textContent;PC.style.background=WALLS[S.wall%6];
 if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M€</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M€</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
-else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
+else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
 else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi dans ta piscine.</p>';
 else if(id==='banque')h='<h3>💳 Compte personnel</h3><p style="font-size:28px;margin:4px 0"><b>'+S.cash+' M€</b></p><p class="mut">Essence, shopping, voyages, taxi, biens.</p><h3>🏟️ Compte du club</h3><p style="font-size:28px;margin:4px 0"><b>'+S.club+' M€</b></p><p class="mut">Réservé aux besoins du club.</p><button class="pb" data-act="t1">Club → perso : 0,1 M€</button><button class="pb" data-act="t2">Perso → club : 0,1 M€</button><div id="vm" class="mut"></div>';
 else if(id==='club')h='<h3>'+GD.club.name+'</h3><img src="'+GD.logo+'" width="72" alt=""><p>Division 3 · '+GD.club.city+'<br>Effectif : '+GD.squad.length+' joueurs<br>Stade : '+GD.stad.cap+' places<br>Entraîneur : '+GD.coach.n+'<br>Bus : '+GD.bus.n+'</p>';
@@ -577,6 +577,7 @@ else if(id==='obj')h='<h3>Objectifs</h3><p>🎯 Monter en division 2<br>🏟️ 
 else if(id==='voit')h='<h3>🚗 Ma voiture</h3>'+(cv0?'<p>Carburant : <b>'+Math.round(cv0.fuel)+'%</b></p>'+bar(Math.round(cv0.fuel),cv0.fuel<25?'#c9463d':'#4cc38a')+'<p class="mut">Plein à la station-service (0,2 M€ le plein, compte perso). En panne sèche, le dépanneur coûte 0,6 M€.</p><button class="pb" data-act="loc">📍 Localiser ma voiture</button><button class="pb" data-act="dep">🛟 Appeler le dépanneur (−0,6 M€)</button>':'<p class="mut">Voiture en cours de chargement…</p>')+'<div id="vm" class="mut"></div>';
 else if(id==='taxi')h='<h3>🚕 Taxi</h3><p class="mut">Un taxi arrive en quelques secondes, puis te demande ta destination. Course payée par le compte personnel.</p><button class="pb" data-act="taxi">Appeler un taxi</button>';
 else if(id==='ct')h='<h3>👥 Contacts</h3>'+(S.ct.length?S.ct.map(function(c){return '<div class="vr"><span>'+c.n+'</span><b>'+c.num+'</b>'+(c.call?'<button data-call="'+c.call+'">Appeler</button>':'')+'</div>';}).join(''):'<p class="mut">Aucun contact. Parle aux habitants et demande-leur leur numéro.</p>');
+else if((id==='msg'||id==='notif'||id.indexOf('th:')===0)&&window.__PH)h=window.__PH(id);
 else if(id==='voy')h='<h3>Voyages</h3><p class="mut">Tu es à '+S.city+'. Avion : 1 h 30, 0,05 M€. Voiture : 4 h, énergie −35.</p>'+WORLD.map(function(c){if(c===S.city)return '<div class="vr">📍 '+c+'</div>';if(cityNeed(c)>lvl())return '<div class="vr lk">🔒 '+c+' · niveau '+cityNeed(c)+'</div>';return '<div class="vr">'+c+'<span><button data-tv="'+c+'|a">✈️</button><button data-tv="'+c+'|c">🚗</button></span></div>';}).join('')+'<div id="vm" class="mut"></div>';
 else if(id==='reg')h='<h3>Fond d’écran</h3>'+WALLS.map(function(w,i){return '<span data-wall="'+i+'" style="display:inline-block;width:46px;height:46px;border-radius:10px;margin:4px;border:3px solid '+(i===S.wall%6?'#fff':'transparent')+';background:'+w+'"></span>';}).join('')+'<h3>Compte</h3><button class="pb" data-act="out">Se déconnecter</button><button class="pb" data-act="new">Nouvelle partie</button><div id="vm" class="mut"></div>';
 PC.innerHTML=h;}
@@ -597,7 +598,7 @@ if(t.dataset.ap){if(t.dataset.ap==='carte'){A('phone').style.display='none';open
 if(t.dataset.tv){var q=t.dataset.tv.split('|');trip(q[0],q[1]);return;}
 var a=t.dataset.act,vm=A('vm');
 if(a==='out'){try{localStorage.removeItem('fp_account');}catch(x){}location.reload();}
-else if(a==='new'){if(t.dataset.ok){try{localStorage.removeItem('fp_account');localStorage.removeItem('fp_game');localStorage.removeItem('fp_ct');}catch(x){}location.href='demarrage.html';}else{t.dataset.ok=1;t.textContent='Confirmer : effacer ma partie ?';}}
+else if(a==='new'){if(t.dataset.ok){try{localStorage.removeItem('fp_account');localStorage.removeItem('fp_game');localStorage.removeItem('fp_ct');['fp_msg','fp_notif','fp_msgday'].forEach(function(k){localStorage.removeItem(k);});}catch(x){}location.href='demarrage.html';}else{t.dataset.ok=1;t.textContent='Confirmer : effacer ma partie ?';}}
 else if(a==='taxi'){A('phone').style.display='none';open=null;callTaxi();}
 else if(a==='loc'){var c1=carV();if(c1){WP={x:c1.x,z:c1.z};vm.textContent='Repère placé sur la carte.';}}
 else if(a==='dep'){rescue();}
@@ -953,7 +954,7 @@ openMG();};
 window.MGMT.state=function(){return MG;};
 // ---- dialogues à choix
 var DL=document.createElement('div');DL.id='dlg';document.body.appendChild(DL);var SC={},curCh=null;
-function addContact(n,num,call){if(!S.ct.some(function(c){return c.n===n;}))S.ct.push({n:n,num:num,call:call});}
+function addContact(n,num,call){S.ct.forEach(function(c){if(c.n===n&&call)c.call=call;});if(!S.ct.some(function(c){return c.n===n;}))S.ct.push({n:n,num:num,call:call});}
 function endDlg(){DL.style.display='none';DL.innerHTML='';if(open==='dlg')open=null;save();refresh();var c=curCh;curCh=null;if(c&&c.done&&c.done()&&c.st!=='leave'&&c.st!=='gone')setTimeout(function(){leaveC(c);},1200);}
 function say(id){if(!id){endDlg();return;}var sc=typeof SC[id]==='function'?SC[id]():SC[id];if(!sc){endDlg();return;}open='dlg';DL.style.display='block';
 var txt=typeof sc.t==='function'?sc.t():sc.t,cs=(sc.c||[]).filter(function(c){return !c.if||c.if();});
@@ -1120,6 +1121,41 @@ show();}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-call]');if(!b||open==='dlg')return;var id=b.dataset.call;try{A('phx').click();}catch(_){}
 if(id==='barrel')say('acall');else if(id==='banq'){SC.bcall=D('M. Delcourt','Au téléphone',function(){return MG.debt>0?'Dette restante : '+fmt(MG.debt)+'. Un versement vous intéresse ?':'Votre dette est soldée. Je vous passe les honneurs de la maison.';},[ok('Rembourser 200 k€ (perso)',null,function(){var p=Math.min(.2,MG.debt);if(S.cash<p)return notify('Compte perso insuffisant.');S.cash=r2(S.cash-p);MG.debt=r2(MG.debt-p);},function(){return MG.debt>0;}),ok('Raccrocher.',null)]);say('bcall');}
 else if(id==='coach'){say('cdone');}});
+// ---- appels, messages, notifications
+(function(){
+function get(k){try{return JSON.parse(localStorage.getItem(k)||'[]');}catch(e){return [];}}
+function put(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var MS=get('fp_msg'),NF=get('fp_notif'),old=notify;
+notify=function(t){NF.unshift({t:t,h:A('clock').textContent});NF=NF.slice(0,30);put('fp_notif',NF);old(t);};
+function who(){return [
+['marc','Marcel (stade)','06 12 00 00 06','Le stade est prêt, président. Appelez-moi pour le match.'],
+['banq','M. Delcourt (banque)','06 12 00 00 01','Je garde un œil sur votre dossier.'],
+['coach',GD.coach.n+' (coach)','06 12 00 00 02','Les joueurs s’entraînent bien.'],
+['real','Mme Fontaine (immobilier)','06 12 00 00 03','Je reste à votre disposition pour les terrains et bureaux.'],
+['barr','M. Barrel (AffichePro)','06 12 00 00 04','La publicité, c’est l’avenir, président.'],
+['valm','M. Valmont ('+(GD.rivals[0]||'Rovers')+')','06 12 00 00 05','Cher voisin… nous nous reverrons sur le terrain.'],
+['lea','Léa Marchand (journaliste)','06 12 00 00 07','J’attends vos déclarations pour La Gazette.'],
+['capt','Karim (capitaine)','06 12 00 00 08','Le vestiaire est avec vous.'],
+['ultr','Bernard (supporters)','06 12 00 00 09','On chantera fort au prochain match.']];}
+function sync(){who().forEach(function(w){var c=S.ct.filter(function(c){return c.n===w[1];})[0];if(!c)S.ct.push({n:w[1],num:w[2],call:'x_'+w[0]});else if(!c.call)c.call='x_'+w[0];});
+S.ct.forEach(function(c){if(!c.call)c.call='x_n'+c.num;});put('fp_ct',S.ct);}
+function add(n,t,me){MS.push({n:n,t:t,me:me?1:0,u:me?0:1});MS=MS.slice(-80);put('fp_msg',MS);}
+window.__PH=function(id){sync();
+if(id==='notif')return '<h3>🔔 Notifications</h3>'+(NF.length?NF.map(function(x){return '<div class="vr"><span>'+x.t+'</span><small>'+x.h+'</small></div>';}).join(''):'<p class="mut">Aucune notification.</p>');
+if(id==='msg')return '<h3>💬 Messages</h3>'+S.ct.map(function(c,i){var u=MS.filter(function(m){return m.n===c.n&&m.u;}).length;return '<button class="pb" data-ap="th:'+i+'">'+c.n+(u?' 🔴 '+u:'')+'</button>';}).join('');
+var i=+id.slice(3),c=S.ct[i];if(!c)return '';MS.forEach(function(m){if(m.n===c.n)m.u=0;});put('fp_msg',MS);
+return '<h3>'+c.n+'</h3>'+MS.filter(function(m){return m.n===c.n;}).slice(-10).map(function(m){return '<p style="text-align:'+(m.me?'right':'left')+'">'+(m.me?'Moi : ':'')+m.t+'</p>';}).join('')
++['Bonjour, comment ça va ?','Des nouvelles ?','Merci, à bientôt.'].map(function(t){return '<button class="pb" data-sms="'+i+'">'+t+'</button>';}).join('')+'<button class="pb" data-ap="msg">◀ Retour</button>';};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-sms]');if(!b)return;var i=+b.dataset.sms,c=S.ct[i],t=b.textContent;if(!c)return;add(c.n,t,1);phg('th:'+i);
+setTimeout(function(){var w=who().filter(function(w){return w[1]===c.n;})[0];add(c.n,/Merci/.test(t)?'Avec plaisir, président !':(w?w[3]:'Salut président ! Tout va bien, merci.'));notify('💬 Nouveau message de '+c.n);},1500);});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-call]');if(!b||open==='dlg'||b.dataset.call.indexOf('x_')!==0)return;var id=b.dataset.call.slice(2);
+var c=S.ct.filter(function(c){return c.call===b.dataset.call;})[0];if(!c)return;var w=who().filter(function(w){return w[1]===c.n;})[0];curCh=null;
+if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('Lancer le match !',null,function(){startLive();},function(){return canPlay();}),ok('Raccrocher.',null)]);}
+else SC.tel=D(c.n,'Au téléphone','Allô président ! '+(w?w[3]:'Content de vous entendre.'),[ok('Raccrocher.',null)]);
+say('tel');});
+var last=-1;setInterval(function(){sync();if(!open&&today()!==last&&canPlay()){last=today();var k='fp_msgday',d=MG.sea+'/'+MG.md+'/'+last;try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}add('Marcel (stade)','Président, le match peut se jouer aujourd’hui. Appelez-moi !');notify('💬 Message de Marcel');}},3000);
+setTimeout(sync,500);
+})();
 // ---- chapitre 2 : président au quotidien (suite de l'histoire, PNJ qui vivent leur vie)
 function hr(){return Math.floor((S.min%1440)/60);}
 function played(){return MG.md+(MG.sea-1)*38;}
