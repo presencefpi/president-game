@@ -1039,7 +1039,7 @@ var lt=performance.now();
 if(c.st==='leave'){var dx=c.tx-c.px,dz=c.tz-c.pz,d=Math.hypot(dx,dz);if(d<1.2){c.st='gone';c.m.obj.visible=false;c.o.x=9999;if(c.after)c.after(c);return;}var sp=1.8*dt;c.px+=dx/d*sp;c.pz+=dz/d*sp;c.m.obj.position.set(c.px,c.m.foot,c.pz);c.m.obj.rotation.y=Math.atan2(dx,dz);c.m.obj.visible=!IE;c.o.x=9999;if(c.m.mx)c.m.mx.update(dt);return;}
 if(c.st==='gone'){if(c.back&&c.back()){c.st='post';c.px=c.x;c.pz=c.z;c.m.obj.position.set(c.x,c.m.foot,c.z);if(window.__playChar&&!c.fb)window.__playChar(c.m,'Idle');}else{c.m.obj.visible=false;c.o.x=9999;return;}}
 var vis=!IE;c.m.obj.visible=vis;c.o.x=vis?c.x:9999;if(vis&&Math.hypot(pl.x-c.x,pl.z-c.z)<60){if(c.m.mx)c.m.mx.update(dt);c.m.obj.rotation.y=Math.atan2(pl.x-c.x,pl.z-c.z);}});
-if(LV)liveStep(dt);},0);
+if(LV)liveStep(dt);})(lt);
 setInterval(function(){try{spawnAll();nearC=null;if(!open&&!DRV&&!IE&&!LV){var best=4.2;CH.forEach(function(c){if(!c.m||!c.m.obj.visible||c.st==='leave')return;var d=Math.hypot(pl.x-c.x,pl.z-c.z);if(d<best){best=d;nearC=c;}});}
 if(nearC){tk.style.display='block';tk.textContent='💬 Parler à '+nearC.n;}else tk.style.display='none';
 tick1s();}catch(e){console.error('story',e);}},400);
@@ -1113,6 +1113,81 @@ LV.P.forEach(function(p){var tx=p.ax+(b.x-p.ax)*.4,tz=p.az+(b.z-p.az)*.4,mm=p.m.
 upLV();if(LV.min>=90)endLive();}
 function endLive(){var plan=LV.plan;sc.remove(LG);if(window.__crd){sc.remove(window.__crd);window.__crd=null;}var u=A('lv');if(u)u.remove();LV=null;open=null;pg.visible=true;var t=playDay(plan);if(!MG.q.m1){MG.q.m1=1;}
 var res=(plan.gf>plan.gg?'Victoire ':plan.gf===plan.gg?'Match nul ':'Défaite ')+plan.gf+'–'+plan.gg;SC.fin=D('Marcel','Responsable du stade',function(){var r=MG.rep||{};return 'Coup de sifflet final : '+res+' contre '+plan.opp+'. '+(plan.home?'Billetterie : '+fmt(r.tix||0)+' ('+(r.att||0)+' spectateurs). ':'')+(plan.gf>plan.gg?'Les supporters chantent encore dans les tribunes !':plan.gf===plan.gg?'Un point qui se défend, disons.':'On se relèvera, président. Les supporters, eux, ont déjà trouvé un responsable : le chauffeur du bus.');},[ok('À demain pour la suite.',null,function(){chk();})]);say('fin');}
+// ---- match simulé en direct
+startLive=function(){var sd=window.__stade;if(LV)return;if(!sd){notify('Stade indisponible.');return;}if(!canPlay())return;endDlg();var plan=prep0();
+var hl=52.5*sd.s,hw=34*sd.s;LG=new THREE.Group();LG.position.set(sd.x,.18,sd.z);sc.add(LG);window.__crd=buildCrowd(sd);
+var P=[];for(var i=0;i<22;i++){var t=i<11?0:1,f=FORM[i%11],m=mkMan(i%11===0?(t?'#222222':'#f2d12b'):t?'#2a6fd6':(GD.club.c1||'#c9463d'));LG.add(m);P.push({m:m,t:t,n:i%11+1,fx:f[0],fz:f[1],y:0,off:0,x:f[0]*hl*(t?-1:1),z:f[1]*hw,r:Math.random()*6});}
+var ball=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:'#fff'}));LG.add(ball);
+var me=str(),op=MG.rs[plan.opp]||55;
+LV={plan:plan,sd:sd,stad:sd,cam:0,spd:1,min:0,sh:0,sa:0,mh:0,ma:0,goals:[],P:P,ball:ball,hl:hl,hw:hw,feed:[],home:plan.home,k:[me/(me+op),op/(me+op)],owner:null,fly:null,wait:0,think:0,b:{x:0,z:0},half:false,extra:1+Math.floor(Math.random()*4)};
+open='live';pg.visible=false;
+var ui=document.createElement('div');ui.id='lv';ui.innerHTML='<div class="lvs"><span id="lvh"></span><b id="lvsc"></b><span id="lva"></span><small id="lvm"></small></div><div id="lvf"></div><div class="lvb"><button class="mb gh" id="lvc">📺 Vue</button><button class="mb gh" id="lv2">Vitesse ×1</button><button class="mb gh" id="lvo">🚪 Sortir</button><button class="mb red" id="lvx">Passer</button></div>';document.body.appendChild(ui);
+A('lvc').onclick=function(){LV.cam=(LV.cam+1)%3;};
+A('lv2').onclick=function(){LV.spd=LV.spd>=4?1:LV.spd*2;this.textContent='Vitesse ×'+LV.spd;};
+A('lvo').onclick=leaveStad;
+A('lvx').onclick=function(){LV.quiet=1;while(LV&&LV.min<90+LV.extra)tick(.1);if(LV)endLive();};
+kick(0);feed('📣 Coup d’envoi ! '+GD.club.name+' – '+plan.opp);upLV();};
+var back=document.createElement('button');back.className='mb';back.textContent='📺 Retourner voir le match';back.style.cssText='display:none;position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:20';document.body.appendChild(back);
+function leaveStad(){LV.sd=null;open=null;pg.visible=true;A('lv').style.display='none';var g=LV.stad.gate;pl.x=g.x;pl.z=g.z+3;notify('Vous sortez du stade. Le match continue.');}
+back.onclick=function(){if(!LV||open||DRV)return;LV.sd=LV.stad;open='live';pg.visible=false;A('lv').style.display='';back.style.display='none';};
+function dirOf(t){return (t?-1:1)*(LV.half?-1:1);}
+function name(p){return (p.t?LV.plan.opp:GD.club.name)+' (n°'+p.n+')';}
+function say2(t){if(!LV.quiet)feed(Math.floor(LV.min)+'’ '+t);}
+function near(x,z,t,gk){var best=null,d=1e9;LV.P.forEach(function(p){if(p.off||(t!==null&&p.t!==t)||(!gk&&p.n===1))return;var e=Math.hypot(p.x-x,p.z-z);if(e<d){d=e;best=p;}});return best;}
+function stop(x,z,t,txt,taker){var p=taker||near(x,z,t);LV.fly=null;LV.owner=p;LV.b={x:x,z:z};p.x=x;p.z=z;LV.wait=1.6;LV.think=.4;if(txt)say2(txt);}
+function kick(t){LV.P.forEach(function(p){p.x=-Math.abs(p.fx)*LV.hl*dirOf(p.t)-dirOf(p.t)*.2;p.z=p.fz*LV.hw;});stop(0,0,t,'',LV.P[t*11+9]);}
+function send(x,z,done){var o=LV.owner;LV.owner=null;var d=Math.hypot(x-LV.b.x,z-LV.b.z);LV.fly={x0:LV.b.x,z0:LV.b.z,x:x,z:z,a:0,T:Math.max(.25,d/(30*LV.stad.s)),done:done,from:o};}
+function shoot(p,pen){var d=dirOf(p.t),gx=d*LV.hl,dist=Math.abs(gx-p.x)/LV.hl,k=LV.k[p.t],gw=3.66*LV.stad.s;
+var on=Math.random()<(pen?.92:.3+k*.4-dist*.25),goal=on&&Math.random()<(pen?.8:Math.max(.05,.45-dist*.6+(k-.5)*.4)),z=on?(Math.random()-.5)*gw*1.7:(Math.random()<.5?-1:1)*gw*(1.3+Math.random()*2);
+say2((pen?'Penalty tiré par ':'Frappe de ')+name(p)+' !');
+send(gx,z,function(){var opp=1-p.t,gk=LV.P[opp*11];
+if(goal){if(p.t)LV.ma++;else LV.mh++;if((p.t===0)===LV.home)LV.sh++;else LV.sa++;LV.goals.push({t:p.t?'a':'h',m:Math.floor(LV.min)});say2('⚽ BUUUT ! '+name(p));kick(opp);LV.wait=3;}
+else if(on&&Math.random()<.7){say2('🧤 Arrêt du gardien !');stop(gx-d*2*LV.stad.s,z,opp,'',gk);}
+else if(Math.random()<.45)stop(gx,(z<0?-1:1)*LV.hw,p.t,'🚩 Corner');
+else stop(gx-d*5.5*LV.stad.s,0,opp,'Sortie de but',gk);});}
+function foul(v,c){var d=dirOf(v.t),box=d*v.x>LV.hl-16.5*LV.stad.s&&Math.abs(v.z)<20*LV.stad.s,r=Math.random();
+if(r<.008||(r<.15&&c.y&&Math.random()<.3)){c.off=1;c.m.visible=false;say2('🟥 Carton rouge : '+name(c));}else if(r<.15){c.y=1;say2('🟨 Carton jaune : '+name(c));}
+if(box){stop(d*(LV.hl-11*LV.stad.s),0,v.t,'❗ PENALTY !',v);LV.pen=1;}else stop(v.x,v.z,v.t,'Faute, coup franc pour '+name(v),v);}
+function play(p){var d=dirOf(p.t),s=LV.stad.s,toGoal=LV.hl-d*p.x;
+if(LV.pen){LV.pen=0;return shoot(p,true);}
+if(p.n>1&&toGoal<34*s&&Math.random()<.75)return shoot(p);
+var mates=LV.P.filter(function(q){return q.t===p.t&&q!==p&&!q.off&&q.n>1&&Math.hypot(q.x-p.x,q.z-p.z)<38*s;});
+if(!mates.length||Math.random()<.22)return;
+mates.sort(function(a,b){return d*(b.x-a.x);});var q=mates[Math.floor(Math.pow(Math.random(),1.7)*mates.length)];
+var line=LV.P.filter(function(o){return o.t!==p.t&&!o.off;}).map(function(o){return d*o.x;}).sort(function(a,b){return b-a;})[1];
+if(d*q.x>0&&d*q.x>line+.3&&d*q.x>d*p.x&&Math.random()<.5)return stop(q.x,q.z,1-p.t,'🚩 Hors-jeu de '+name(q));
+var err=Math.random()>.72+LV.k[p.t]*.3,tx=q.x+d*2*s+(err?(Math.random()-.5)*24*s:0),tz=q.z+(err?(Math.random()-.5)*24*s:0);
+send(tx,tz,function(){
+if(Math.abs(tz)>LV.hw)return stop(tx,(tz<0?-1:1)*LV.hw,1-p.t,'Touche');
+if(Math.abs(tx)>LV.hl){var att=dirOf(p.t)*tx>0;return att?stop(d*(LV.hl-5.5*s),0,1-p.t,'Sortie de but',LV.P[(1-p.t)*11]):stop(-d*LV.hl,(tz<0?-1:1)*LV.hw,1-p.t,'🚩 Corner');}
+LV.owner=err?near(tx,tz,null,true):q;LV.think=.35+Math.random()*.9;});}
+function tick(dt){var s=LV.stad.s,o=LV.owner,f=LV.fly,b=LV.b;
+LV.min+=dt*.5;
+if(LV.wait>0)LV.wait-=dt;
+else if(f){f.a+=dt/f.T;var a=Math.min(1,f.a);b.x=f.x0+(f.x-f.x0)*a;b.z=f.z0+(f.z-f.z0)*a;if(a>=1){LV.fly=null;f.done();}}
+else if(o){LV.think-=dt;var c=near(o.x,o.z,1-o.t);
+if(c&&Math.hypot(c.x-o.x,c.z-o.z)<1.6*s&&Math.random()<dt*.9){if(Math.random()<.1)foul(o,c);else if(Math.random()<.35+LV.k[c.t]*.3){LV.owner=c;LV.think=.5;}}
+else if(LV.think<=0){play(o);if(LV.owner===o)LV.think=.4+Math.random()*.8;}}
+if(!LV)return;o=LV.owner;b=LV.b;
+var chase=[near(b.x,b.z,0),near(b.x,b.z,1)],has=o?o.t:(LV.fly&&LV.fly.from?LV.fly.from.t:0);
+LV.P.forEach(function(p){if(p.off)return;var d=dirOf(p.t),tx,tz,v=4.5;p.r+=dt;
+if(p.n===1){tx=-d*(LV.hl-2*s);tz=Math.max(-4*s,Math.min(4*s,b.z*.3));}
+else if(p===o){if(LV.wait>0)return;tx=p.x+d*8*s;tz=p.z+Math.sin(p.r*1.3)*5*s;v=4;}
+else if(p===chase[p.t]&&p.t!==has){tx=b.x;tz=b.z;v=6;}
+else{tx=d*(p.fx*LV.hl*.65)+b.x*.6+d*(p.t===has?9:-6)*s+Math.sin(p.r*.8+p.n)*3*s;tz=p.fz*LV.hw*(p.t===has?1:.75)+b.z*.3+Math.cos(p.r*.6+p.n*2)*3*s;}
+tx=Math.max(-LV.hl,Math.min(LV.hl,tx));tz=Math.max(-LV.hw,Math.min(LV.hw,tz));
+var dx=tx-p.x,dz=tz-p.z,L=Math.hypot(dx,dz),st=Math.min(L,v*s*dt*1.3);if(L>.01){p.x+=dx/L*st;p.z+=dz/L*st;p.m.rotation.y=Math.atan2(dx,dz);}
+p.m.position.set(p.x,0,p.z);p.m.userData.body.position.y=.2+(L>.1?Math.abs(Math.sin(p.r*11))*.05:0);});
+if(o&&LV.wait<=0){b.x=o.x+dirOf(o.t)*.15;b.z=o.z;}
+LV.ball.position.set(b.x,.07+(LV.fly?Math.sin(Math.min(1,LV.fly.a)*3.14)*.5:0),b.z);
+if(!LV.half&&LV.min>=45){LV.half=true;feed('⏱ Mi-temps : '+LV.sh+'–'+LV.sa+'. Changement de côté.');LV.min=45;kick(1);LV.wait=4;}}
+liveStep=function(dt){if(!LV)return;for(var i=0;i<LV.spd&&LV.min<90+LV.extra;i++)tick(dt);upLV();
+if(!LV.sd){var st=LV.stad;if(Math.abs(pl.x-st.x)<LV.hl&&Math.abs(pl.z-st.z)<LV.hw){pl.x=st.gate.x;pl.z=st.gate.z+3;notify('Impossible de descendre sur le terrain pendant le match.');}
+back.style.display=(!open&&!DRV&&Math.hypot(pl.x-st.gate.x,pl.z-st.gate.z)<30)?'block':'none';}
+if(LV.min>=90+LV.extra)endLive();};
+endLive=function(){var plan=LV.plan,away=!LV.sd;plan.gf=LV.mh;plan.gg=LV.ma;plan.ev=LV.goals;sc.remove(LG);if(window.__crd){sc.remove(window.__crd);window.__crd=null;}A('lv').remove();back.style.display='none';LV=null;if(!away){open=null;pg.visible=true;}playDay(plan);MG.q.m1=1;
+var res='Coup de sifflet final : '+GD.club.name+' '+plan.gf+'–'+plan.gg+' '+plan.opp+'.';
+if(away||open){notify('🏁 '+res);chk();}else{SC.fin=D('Marcel','Responsable du stade',res,[ok('À demain.',null,function(){chk();})]);say('fin');}};
 // ---- tutoriel
 function tuto(){if(MG.tuto)return;var steps=[['#mis','Ta mission en cours, avec le chapitre et l’objectif. « Placer un repère » te montre où aller sur la carte.'],['#mm','La mini-carte : touche-la pour ouvrir la grande carte et poser un repère.'],['#phb','Ton téléphone : carte, taxi, banque, contacts… Le Bureau n’y fonctionne que depuis ton bureau loué.'],['#stick','Le joystick pour te déplacer. Plus tu l’inclines, plus tu avances.'],['#runb','Maintiens « Courir » pour accélérer.'],['#cam','Change de caméra (dessus ou 3e personne) et zoome avec + et −.']],i=0,ov=document.createElement('div');ov.id='tuto';document.body.appendChild(ov);open='tuto';
 function show(){while(i<steps.length&&!document.querySelector(steps[i][0]))i++;if(i>=steps.length){ov.remove();open=null;MG.tuto=1;save();refresh();return;}var el=document.querySelector(steps[i][0]),r=el.getBoundingClientRect();ov.innerHTML='<div class="tspot" style="left:'+(r.left-6)+'px;top:'+(r.top-6)+'px;width:'+(r.width+12)+'px;height:'+(r.height+12)+'px"></div><div class="tcard"><small>Petit tutoriel · '+(i+1)+'/'+steps.length+'</small><p>'+steps[i][1]+'</p><button class="mb" id="tn">'+(i<steps.length-1?'Suivant':'C’est parti !')+'</button><button class="mb gh" id="ts">Passer</button></div>';A('tn').onclick=function(){i++;show();};A('ts').onclick=function(){i=steps.length;show();};}
@@ -1150,7 +1225,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-sms]
 setTimeout(function(){var w=who().filter(function(w){return w[1]===c.n;})[0];add(c.n,/Merci/.test(t)?'Avec plaisir, président !':(w?w[3]:'Salut président ! Tout va bien, merci.'));notify('💬 Nouveau message de '+c.n);},1500);});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-call]');if(!b||open==='dlg'||b.dataset.call.indexOf('x_')!==0)return;var id=b.dataset.call.slice(2);
 var c=S.ct.filter(function(c){return c.call===b.dataset.call;})[0];if(!c)return;var w=who().filter(function(w){return w[1]===c.n;})[0];curCh=null;
-if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('Lancer le match !',null,function(){startLive();},function(){return canPlay();}),ok('Raccrocher.',null)]);}
+if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('J’arrive au stade.',null,function(){if(DRV){notify('Descendez d’abord de la voiture.');return;}var c=chp('marc');pl.x=c.x;pl.z=c.z+2;setTimeout(function(){say('m0');},300);},function(){return canPlay();}),ok('Jouez sans moi.',null,function(){startLive();if(LV){A('lvx').click();}},function(){return canPlay();}),ok('Raccrocher.',null)]);}
 else SC.tel=D(c.n,'Au téléphone','Allô président ! '+(w?w[3]:'Content de vous entendre.'),[ok('Raccrocher.',null)]);
 say('tel');});
 var last=-1;setInterval(function(){sync();if(!open&&today()!==last&&canPlay()){last=today();var k='fp_msgday',d=MG.sea+'/'+MG.md+'/'+last;try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}add('Marcel (stade)','Président, le match peut se jouer aujourd’hui. Appelez-moi !');notify('💬 Message de Marcel');}},3000);
