@@ -1225,12 +1225,12 @@ var q=b.dataset.jb.split('|'),id=q[0],o=MG.jb[id]||(MG.jb[id]={s:0});
 if(q[1]==='p'){if(S.club<.01){notify('Compte club insuffisant.');return;}S.club=fix(S.club-.01);o.s=1;o.d=today();}
 else if(q[1]==='h'){o.s=3;notify('✅ '+o.nm+' rejoint le club.');}else{o.s=0;}
 sv();phg('job');});
-var _e=endLive;endLive=function(){var pl2=LV.plan;_e();MG.hist.push({j:MG.md,h:pl2.home,o:pl2.opp,a:pl2.gf,b:pl2.gg});
-if(pl2.home){MG.sdue=fix((MG.sdue||0)+.03);MG.snext=MG.snext||today()+7;}S.club=fix(S.club-jobCost());
-if(has('cpt'))S.club=fix(S.club+.01);
+var _e=endLive;endLive=function(){var pl2=LV.plan,st0={g:(LV.goals||[]).slice(),y:LV.P?LV.P.filter(function(p){return p.y;}).length:0,r:LV.P?LV.P.filter(function(p){return p.off;}).length:0};_e();MG.hist.push({j:MG.md,h:pl2.home,o:pl2.opp,a:pl2.gf,b:pl2.gg,d:today(),g:st0.g,y:st0.y,r:st0.r});
+if(pl2.home){MG.sdue=fix((MG.sdue||0)+.03);MG.snext=MG.snext||today()+7;}
+if(has('cpt'))S.club=fix(S.club+.0005);
 MG.fol+=Math.round((pl2.gf>pl2.gg?40:pl2.gf===pl2.gg?15:5)*(1+MG.fans/100));sv();};
 setInterval(function(){try{var d=today();if(MG.fl!==d){MG.fl=d;MG.fol+=Math.round(2+MG.fans/12+MG.fol*.01);var n=1+Math.floor(Math.random()*2);MG.rv=[];for(var r=0;r<n;r++)MG.rv.push(RV[Math.floor(Math.random()*RV.length)]);
-if(has('maj'))S.en=Math.min(100,S.en+10);if(has('cui'))S.hp=Math.min(100,S.hp+3);if(has('sec')){S.club=fix(S.club+.01);notify('📅 Votre secrétaire a géré '+n+' rendez-vous (+10k$).');}}
+if(has('maj'))S.en=Math.min(100,S.en+10);if(has('cui'))S.hp=Math.min(100,S.hp+3);if(has('sec')){S.club=fix(S.club+.0003);notify('📅 Votre secrétaire a géré '+n+' rendez-vous (+300 $).');}}
 sv();}catch(x){}},4000);
 })();
 window.__eur=function(m){var d=Math.round(Math.abs(m)*1e6);return (m<0?'−':'')+String(d).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' $';};
@@ -1327,7 +1327,18 @@ o.push({s:'Le Quotidien',c:'Culture',t:'Festival '+pk(['de musique','du film','d
 o.push({s:'Info 24',c:'Faits divers',t:'Incendie maîtrisé près du '+pk(['marché central','port','terminal de bus']),b:'Les pompiers sont intervenus rapidement. Aucune victime n’est à déplorer, une enquête est ouverte.'});
 o.push({s:'Télé Nationale',c:'Télé',t:'Journal de 20h : '+pk(['les routes en chantier','le prix du pain','les championnats de la région','la météo du week-end']),b:'Retrouvez le sommaire complet du journal : reportages, invité du soir et météo.'});
 return o;}
-function all(){var d=today(),a=[];if(MG.q&&MG.q.press){if(MG.pressD===undefined)MG.pressD=d;var PQ={ambition:'« Nous visons la montée. »',humble:'« On prend les matchs un par un. »',mute:'Le président garde le silence',fun:'Le président et sa cravate'};if(d-MG.pressD<4)a.push({s:'La Gazette',c:'Déclaration',t:GD.pres.name+' : '+(PQ[MG.q.press]||'sa première sortie médiatique'),b:'Interrogé par la presse après la première journée, le président de '+GD.club.name+' a livré sa vision de la saison.',ago:d-MG.pressD});}(MG.news||[]).forEach(function(n){if(d-n.d<4)a.push({s:n.s,c:n.c,t:n.t,b:n.b,ago:d-n.d});});
+function reacts(){var d=today(),out=[],me=GD.club.name,H=MG.hist,tb=H.length?table():[],rk=0;tb.forEach(function(t,i){if(t[0]===me)rk=i+1;});
+H.forEach(function(m,ix){var ago=Math.max(0,d-(m.d||d));if(ix<H.length-3||ago>2)return;var win=m.a>m.b,dr=m.a===m.b,sc=m.a+'–'+m.b,g=m.g||[],fg=g[0],lg=g[g.length-1],
+tt=m.h?me+' '+m.a+'–'+m.b+' '+m.o:m.o+' '+m.b+'–'+m.a+' '+me,
+sm=!g.length?'Aucun but n’a été marqué : un match fermé et disputé.':'Ouverture du score à la '+fg.m+'ᵉ minute par '+(fg.t==='h'?me:m.o)+'.'+(lg&&lg.m>=80?' Un but tardif ('+lg.m+'ᵉ) a fait basculer la fin de match.':'')+(Math.abs(m.a-m.b)>=3?' Large succès final.':'');
+var st=0,kind=win?1:dr?0:-1;for(var q=ix;q>=0;q--){var kk=H[q].a>H[q].b?1:H[q].a===H[q].b?0:-1;if(kk===kind)st++;else break;}
+var an=win?(st>=2?'Série de '+st+' victoires pour '+me+' : la confiance grandit.':'Une victoire qui fait du bien après un début de saison à lancer.'):dr?'Un nul qui laisse un goût d’inachevé de part et d’autre.':(st>=2?'Déjà '+st+' défaites de suite : la pression monte sur le président.':'Une défaite qui relance les débats sur l’effectif et le coach.');
+var x=[{s:'La Gazette du Sport',c:'Sport',t:'Compte rendu : '+tt,b:sm+(m.r?' Le match a été marqué par '+m.r+' expulsion(s).':'')+(m.y?' '+m.y+' avertissement(s) ont été distribués.':'')+(rk?' Au classement, '+me+' occupe la '+rk+'ᵉ place.':'')},
+{s:'Benji+',c:'Déclaration',t:'L’entraîneur de '+m.o+' : '+(win?'« Nous avons manqué de réussite, félicitations à '+me+'. »':dr?'« Un point partagé, nous aurions pu faire mieux. »':'« Nous avons fait le travail, le groupe a été solide. »'),b:'Réaction recueillie à l’issue de la rencontre ('+sc+').'},
+{s:'Radio Matin',c:'Sport',t:'Supporters de '+me+' : '+(win?'la joie après la victoire':dr?'des avis partagés':'la colère après la défaite'),b:win?'« Continuez comme ça, président ! » entend-on dans les tribunes.':dr?'Certains saluent l’effort, d’autres en attendent davantage.':'« On veut des changements » : plusieurs supporters demandent des comptes à la direction.'},
+{s:'Benji+',c:'Sport',t:'Analyse : '+an,b:'Le débrief de Benji+ revient sur les temps forts de '+tt+'.'}];
+x.forEach(function(a){a.ago=ago;out.push(a);});});return out;}
+function all(){var d=today(),a=reacts();if(MG.q&&MG.q.press){if(MG.pressD===undefined)MG.pressD=d;var PQ={ambition:'« Nous visons la montée. »',humble:'« On prend les matchs un par un. »',mute:'Le président garde le silence',fun:'Le président et sa cravate'};if(d-MG.pressD<4)a.push({s:'La Gazette',c:'Déclaration',t:GD.pres.name+' : '+(PQ[MG.q.press]||'sa première sortie médiatique'),b:'Interrogé par la presse après la première journée, le président de '+GD.club.name+' a livré sa vision de la saison.',ago:d-MG.pressD});}(MG.news||[]).forEach(function(n){if(d-n.d<4)a.push({s:n.s,c:n.c,t:n.t,b:n.b,ago:d-n.d});});
 var G={};MG.sq.forEach(function(p){(G[p.pos]=G[p.pos]||[]).push(p.o);});var ks=Object.keys(G).sort(function(x,y){return avg(G[x])-avg(G[y]);});if(ks.length>1&&d%4===0)a.push({s:'La Gazette du Sport',c:'Sport',t:'🤔 '+GD.club.name+' : le poste de '+ks[0]+' est-il le point faible ?',b:'Les observateurs se posent la question après les derniers matchs. Aucune annonce n’a été faite par le club.',ago:0});
 for(var i=0;i<3;i++)arts(d-i).forEach(function(x){x.ago=i;a.push(x);});return a;}
 function avg(v){return v.reduce(function(a,b){return a+b;},0)/v.length;}
@@ -1376,15 +1387,15 @@ function me(){return roadSnap(pl.x,pl.z);}
 function car(){if(TK&&TK.drv)return TK;var v=carV();if(!v){notify('Vous n’avez pas de voiture personnelle.');return null;}if(TK||RIDE)return null;TK={g:v.g,x:v.x,z:v.z,a:v.a||0,path:[{x:v.x,z:v.z}],i:1,sp:17,done:1,drv:1,veh:v};return TK;}
 function go(d,cb){var k=car();if(!k)return;if(DRV===k.veh){notify('Descendez de la voiture.');return;}var sn=roadSnap(k.x,k.z);k.path=laneFix(route({ax:sn.ax,line:sn.line,x:k.x,z:k.z},d));k.x=k.path[0].x;k.z=k.path[0].z;k.i=1;k.sp=17;k.done=0;k.cb=cb;}
 function park(){if(TK&&TK.drv)TK=null;}
-(function lp2(){requestAnimationFrame(lp2);try{var k=TK;if(k&&k.veh){if(DRV===k.veh&&!RIDE){TK=null;return;}var v=k.veh;v.x=k.x;v.z=k.z;v.a=k.a;v.v=0;setO(v);}}catch(x){}})();
+(function lp2(){requestAnimationFrame(lp2);try{if(window.__rv&&Date.now()<window.__rv&&!DRV&&!RIDE&&!LV)pg.visible=true;var k=TK;if(k&&k.veh){if(DRV===k.veh&&!RIDE){TK=null;return;}var v=k.veh;v.x=k.x;v.z=k.z;v.a=k.a;v.v=0;setO(v);}}catch(x){}})();
 function fuel(then){var G=L.filter(function(x){return x.k==='gas';})[0];if(!G)return;DR.busy=1;go(roadSnap(G.dx,G.dz),function(){notify('⛽ Le chauffeur fait le plein…');S.cash=Math.round((S.cash-.00004)*1e7)/1e7;setTimeout(function(){DR.busy=0;then();},4000);});}
-function ride(l){var k=TK;if(!k||!k.drv)return 'Le chauffeur n’est pas là.';DR.home=0;var r=startRide(l,roadSnap(l.dx,l.dz),0);if(typeof r==='string')return r;TK.cb=function(){pl.x=l.dx;pl.z=l.dz;pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;notify('🏁 Arrivé : '+l.n+'. Le chauffeur gare la voiture à côté.');TK=null;};return '';}
+function ride(l){var k=TK;if(!k||!k.drv)return 'Le chauffeur n’est pas là.';DR.home=0;var r=startRide(l,roadSnap(l.dx,l.dz),0);if(typeof r==='string')return r;TK.cb=function(){pl.x=l.dx;pl.z=l.dz;pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;notify('🏁 Arrivé : '+l.n+'.');TK=null;window.__rv=Date.now()+3000;};return '';}
 function dest(){panelShow('🚘 Chauffeur','Où allez-vous ?',L.map(function(l){return [l.i+' '+l.n,function(){return ride(l);}];}).concat([['Annuler',function(){panelHide();return '';}]]));}
 function oRide(){var k=car();if(!k)return '';DR.home=0;if(Math.hypot(k.x-pl.x,k.z-pl.z)>25){go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');dest();});return 'Je viens vous chercher.';}dest();return '';}
 function oOut(){DR.home=1;go(hm(),function(){park();notify('🏠 Le chauffeur est rentré avec la voiture.');});return 'Je rentre à la maison.';}
 function oFuel(home){if(home)DR.home=1;fuel(function(){go(home?hm():me(),function(){if(home)park();notify(home?'🏠 Plein fait : retour à la maison.':'🚘 Plein fait : le chauffeur est revenu.');});});return 'Je fais le plein.';}
 function oFol(){MG.cf=MG.cf===0?1:0;DR.home=0;save();return MG.cf===0?'Compris, je reste ici.':'Je reste toujours près de vous.';}
-function menu(){if(!has('chf')||DRV||RIDE)return;if(!car())return;panelShow('🚘 '+MG.jb.chf.nm,'À vos ordres, président. Que dois-je faire ?',[['🚗 Monter · aller à une adresse',oRide],[MG.cf===0?'🅿️ Reste près de moi':'✋ Ne me suis plus',oFol],['🏠 Rentre seul',oOut],['⛽ Plein, puis reviens',function(){return oFuel(0);}],['⛽ Plein, puis rentre',function(){return oFuel(1);}],['Rien, merci',function(){panelHide();return '';}]]);}
+function menu(){if(!has('chf')||DRV||RIDE)return;if(!car())return;panelShow('🚘 '+MG.jb.chf.nm,'À vos ordres, président. Que dois-je faire ?',[['🚗 Monter · aller à une adresse',oRide],['🏠 Rentre seul',oOut],['⛽ Plein, puis reviens',function(){return oFuel(0);}],['⛽ Plein, puis rentre',function(){return oFuel(1);}],['Rien, merci',function(){panelHide();return '';}]]);}
 function chf(a){if(!has('chf'))return;if(DRV||RIDE){notify('Descendez d’abord du véhicule.');return;}var m='';
 if(a==='come'){DR.home=0;go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');});m='Le chauffeur arrive.';}
 else if(a==='ride'){A('phone').style.display='none';open=null;m=oRide();}
@@ -1393,14 +1404,28 @@ if(m)notify('🚘 '+m);}
 var cb2=document.createElement('button');cb2.id='cho';cb2.textContent='🚘 Ordres au chauffeur';cb2.style.cssText='position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 190px);z-index:6;padding:10px 14px;border-radius:20px;border:0;background:#1b2c52;color:#fff;font-weight:bold;display:none';document.body.appendChild(cb2);cb2.onclick=menu;
 setInterval(function(){try{var h=has('chf'),v=h?carV():null,cur=IE&&IE.l?IE.l.k:null;
 cb2.style.display=(h&&v&&!DRV&&!RIDE&&!open&&!LV&&!IE&&Math.hypot(v.x-pl.x,v.z-pl.z)<20)?'block':'none';
-if(h&&prevK&&!cur&&(prevK==='maison'||prevK==='tour')&&!open&&!DRV&&!RIDE&&!LV&&Date.now()-lastAsk>30000){lastAsk=Date.now();panelShow('🚘 Sortie','Vous quittez le bâtiment. Avec le chauffeur ou seul ?',[['🚘 Avec le chauffeur',oRide],['🚶 Seul',function(){panelHide();return '';}]]);}
+if(h&&prevK&&!cur&&(prevK==='maison'||prevK==='tour')&&v&&Math.hypot(v.x-pl.x,v.z-pl.z)<40&&!open&&!DRV&&!RIDE&&!LV&&Date.now()-lastAsk>30000){lastAsk=Date.now();panelShow('🚘 Sortie','Vous quittez le bâtiment. Avec le chauffeur ou seul ?',[['🚘 Avec le chauffeur',oRide],['🚶 Seul',function(){panelHide();return '';}]]);}
 prevK=cur;
-if(h&&v&&MG.cf!==0&&!DR.home&&!DR.busy&&!DRV&&!RIDE&&!LV&&!(TK&&!TK.done)&&Math.hypot(v.x-pl.x,v.z-pl.z)>35)go(me());}catch(x){}},2500);
+}catch(x){}},2500);
 // garde du corps
 var GS=null,gg=null,gl=performance.now();
 function suit(){var g=new THREE.Group();function p(geo,c,y,z){var m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:c}));m.position.set(0,y,z||0);g.add(m);}p(new THREE.BoxGeometry(.5,.8,.3),'#111',.4);p(new THREE.BoxGeometry(.7,.75,.4),'#161616',1.17);p(new THREE.SphereGeometry(.26,12,10),'#6b4630',1.82);p(new THREE.BoxGeometry(.4,.09,.1),'#000',1.86,.22);sc.add(g);return g;}
-(function lp(){requestAnimationFrame(lp);var n=performance.now(),dt=Math.min(.1,(n-gl)/1000);gl=n;try{if(!has('gar')){if(gg)gg.visible=false;return;}if(!gg){gg=suit();gg.position.set(pl.x+1.6,0,pl.z+1.2);}
-gg.visible=!IE&&!RIDE&&!DRV;var tx,tz;if(MG.gm==='stay'&&GS){tx=GS.x;tz=GS.z;}else{tx=pl.x+1.6;tz=pl.z+1.2;}var dx=tx-gg.position.x,dz=tz-gg.position.z,d=Math.hypot(dx,dz);if(d>45){gg.position.x=tx;gg.position.z=tz;}else if(d>.5){var st=Math.min(d,Math.min(9,d*3)*dt);gg.position.x+=dx/d*st;gg.position.z+=dz/d*st;gg.rotation.y=Math.atan2(dx,dz);}}catch(x){}})();
+function pj(l){return {sh:0,sat:.05,lum:l,pat:0,hat:'none',hair:'#2a1c12',beard:0,tat:0,chain:0,av:0,skin:[.75,.6,.5],shoe:'#111111'};}
+function rdy(){return window.__spawnChar&&window.__PGready&&window.__PGready('pnj4.glb');}
+var gm=null,cm=null,gw=0;
+(function lp(){requestAnimationFrame(lp);var n=performance.now(),dt=Math.min(.1,(n-gl)/1000);gl=n;try{
+var k=TK,wc=has('chf')&&k&&k.veh&&DRV!==k.veh;
+if(wc){if(!cm&&rdy()){cm=window.__spawnChar('pnj4.glb',pj(.2),k.x,k.z,0);if(cm&&window.__playChar)window.__playChar(cm,'Idle');}
+if(cm){var sa=Math.sin(k.a),ca=Math.cos(k.a);cm.obj.visible=true;cm.obj.position.set(k.x-ca*.42+sa*.25,cm.foot+.35,k.z+sa*.42+ca*.25);cm.obj.rotation.y=k.a;}}else if(cm)cm.obj.visible=false;
+if(!has('gar')){if(gg)gg.visible=false;return;}
+if(!gg){if(rdy()){gm=window.__spawnChar('pnj4.glb',pj(.22),pl.x+1.6,pl.z+1.2,0);if(gm){gg=gm.obj;if(window.__playChar)window.__playChar(gm,'Idle');}}else{gg=suit();gg.position.set(pl.x+1.6,0,pl.z+1.2);}if(!gg)return;}
+gg.visible=!IE&&!RIDE&&!DRV;var tx,tz;if(MG.gm==='stay'&&GS){tx=GS.x;tz=GS.z;}else{tx=pl.x+1.6;tz=pl.z+1.2;}var dx=tx-gg.position.x,dz=tz-gg.position.z,d=Math.hypot(dx,dz);gg.position.y=gm?gm.foot:0;
+if(d>45){gg.position.x=tx;gg.position.z=tz;}else if(d>.5){var st=Math.min(d,Math.min(9,d*3)*dt);gg.position.x+=dx/d*st;gg.position.z+=dz/d*st;gg.rotation.y=Math.atan2(dx,dz);}
+var mv=d>.5?1:0;if(gm&&mv!==gw){gw=mv;if(window.__playChar)window.__playChar(gm,mv?'Walk':'Idle');}}catch(x){}})();
+function gmenu(){panelShow('🛡️ '+MG.jb.gar.nm,'À vos ordres, président.',[['🚶 Suis-moi',function(){MG.gm='follow';return 'Je vous suis.';}],['✋ Reste ici',function(){MG.gm='stay';GS={x:pl.x,z:pl.z};return 'Je reste ici.';}],['Rien, merci',function(){panelHide();return '';}]]);}
+// contacts : le numéro arrive avec l'embauche ; on appelle pour donner des ordres
+setInterval(function(){try{JB.forEach(function(j,ix){if(!has(j[0]))return;var q=MG.jb[j[0]],n=q.nm+' ('+j[1].toLowerCase()+')';if(!S.ct.some(function(c){return c.n===n;}))addContact(n,'06 12 02 0'+(ix+1),'x_'+j[0]);});}catch(x){}},3000);
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-call]');if(!b)return;var c=b.dataset.call;if(c!=='x_chf'&&c!=='x_gar')return;ev.stopPropagation();ev.preventDefault();var x=A('phx');if(x)x.click();setTimeout(function(){if(c==='x_chf')menu();else gmenu();},250);},true);
 // jour : candidatures spontanées, offres publiées, rendez-vous
 setInterval(function(){try{var d=today();if(MG.cd===d)return;MG.cd=d;var C=MG.cands=MG.cands||[];
 JB.forEach(function(j){var q=MG.jb[j[0]];if(q&&q.s===1&&d>=q.d+1){q.s=0;C.push(cand(j[0],q.sal));notify('💼 Candidature reçue : '+C[C.length-1].nm+' ('+j[1]+')');}});
@@ -1434,7 +1459,7 @@ if(!f)return;f.o.visible=!!on;if(on){var r=IE.r;f.o.position.set(r.x+SPOS[id][0]
 function has(k){return !!(MG.jb&&MG.jb[k]&&MG.jb[k].s===3);}
 window.__unl=function(id){var q=MG.q||{},st=q.s||0,m=MG.hist?MG.hist.length:0;
 switch(id){case 'club':return st>=1||m>0;case 'voy':case 'msg':case 'notif':return st>=4||m>0;case 'cal':case 'job':case 'bureau':return !!MG.office;
-case 'web':case 'vie':return m>=1;case 'tv':return !!q.jDone;case 'chf':return has('chf');case 'gar':return has('gar');}return true;};
+case 'web':case 'vie':return m>=1;case 'tv':return !!q.jDone;case 'chf':case 'gar':return false;}return true;};
 var NM={club:'Club',voy:'Voyages',msg:'Messages',notif:'Notifs',cal:'Calendrier',job:'Emplois',bureau:'Bureau',web:'Internet',vie:'Vie perso',tv:'Benji+',chf:'Chauffeur',gar:'Garde du corps'};
 setInterval(function(){try{var now=Object.keys(NM).filter(window.__unl);if(!MG.ua){MG.ua=now;return;}now.forEach(function(k){if(MG.ua.indexOf(k)<0){MG.ua.push(k);notify('📱 Nouvelle application : '+NM[k]);}});}catch(x){}},3000);
 document.addEventListener('click',function(ev){if(!ev.target.closest('[data-newgame]'))return;if(!confirm('Recommencer une nouvelle partie depuis le début ? La partie actuelle sera effacée (les emplacements de sauvegarde sont gardés).'))return;
