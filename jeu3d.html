@@ -567,7 +567,7 @@ try{S.wall=+localStorage.getItem('fp_wall')||0;}catch(e){}
 function carV(){return VEH.filter(function(v){return v.id==='car';})[0];}
 function phg(id){var h='',cv0=carV();A('phk').textContent=A('clock').textContent;PC.style.background=WALLS[S.wall%6];
 if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M$</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M$</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
-else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['📅','Calendrier','cal'],['🌐','Internet','web'],['💼','Emplois','job'],['📺','Benji+','tv'],['🚘','Chauffeur','chf'],['🛡️','Garde du corps','gar'],['❤️','Vie perso','vie'],['💾','Sauvegardes','sav'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
+else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['📅','Calendrier','cal'],['🌐','Internet','web'],['💼','Emplois','job'],['📺','Benji+','tv'],['🚘','Chauffeur','chf'],['🛡️','Garde du corps','gar'],['❤️','Vie perso','vie'],['💾','Sauvegardes','sav'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].filter(function(a){return window.__unl?window.__unl(a[2]):true;}).map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
 else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi dans ta piscine.</p>';
 else if(id==='banque')h='<h3>💳 Compte personnel</h3><p style="font-size:28px;margin:4px 0"><b>'+S.cash+' M$</b></p><p class="mut">Essence, shopping, voyages, taxi, biens.</p><h3>🏟️ Compte du club</h3><p style="font-size:28px;margin:4px 0"><b>'+S.club+' M$</b></p><p class="mut">Réservé aux besoins du club.</p><button class="pb" data-act="t1">Club → perso : 0,1 M$</button><button class="pb" data-act="t2">Perso → club : 0,1 M$</button><div id="vm" class="mut"></div>';
 else if(id==='club')h='<h3>'+GD.club.name+'</h3><img src="'+GD.logo+'" width="72" alt=""><p>Division 3 · '+GD.club.city+'<br>Effectif : '+GD.squad.length+' joueurs<br>Stade : '+GD.stad.cap+' places<br>Entraîneur : '+GD.coach.n+'<br>Bus : '+GD.bus.n+'</p>';
@@ -1039,7 +1039,7 @@ var lt=performance.now();
 (function lp(t){requestAnimationFrame(lp);var dt=Math.min(.1,(t-lt)/1000);lt=t;CH.forEach(function(c){if(!c.m)return;
 if(c.st==='leave'){var dx=c.tx-c.px,dz=c.tz-c.pz,d=Math.hypot(dx,dz);if(d<1.2){c.st='gone';c.m.obj.visible=false;c.o.x=9999;if(c.after)c.after(c);return;}var sp=1.8*dt;c.px+=dx/d*sp;c.pz+=dz/d*sp;c.m.obj.position.set(c.px,c.m.foot,c.pz);c.m.obj.rotation.y=Math.atan2(dx,dz);c.m.obj.visible=!IE;c.o.x=9999;if(c.m.mx)c.m.mx.update(dt);return;}
 if(c.st==='gone'){if(c.back&&c.back()){c.st='post';c.px=c.x;c.pz=c.z;c.m.obj.position.set(c.x,c.m.foot,c.z);if(window.__playChar&&!c.fb)window.__playChar(c.m,'Idle');}else{c.m.obj.visible=false;c.o.x=9999;return;}}
-var vis=!IE;c.m.obj.visible=vis;c.o.x=vis?c.x:9999;if(vis&&Math.hypot(pl.x-c.x,pl.z-c.z)<60){if(c.m.mx)c.m.mx.update(dt);c.m.obj.rotation.y=Math.atan2(pl.x-c.x,pl.z-c.z);}});
+var vis=c.show()&&!IE;c.m.obj.visible=vis;c.o.x=vis?c.x:9999;if(vis&&Math.hypot(pl.x-c.x,pl.z-c.z)<60){if(c.m.mx)c.m.mx.update(dt);c.m.obj.rotation.y=Math.atan2(pl.x-c.x,pl.z-c.z);}});
 if(LV)liveStep(dt);})(lt);
 setInterval(function(){try{spawnAll();nearC=null;if(!open&&!DRV&&!IE&&!LV){var best=4.2;CH.forEach(function(c){if(!c.m||!c.m.obj.visible||c.st==='leave')return;var d=Math.hypot(pl.x-c.x,pl.z-c.z);if(d<best){best=d;nearC=c;}});}
 if(nearC){tk.style.display='block';tk.textContent='💬 Parler à '+nearC.n;}else tk.style.display='none';
@@ -1050,7 +1050,7 @@ function chk(){if(MG.q.s===0){var all=STOPS.every(function(s,i){return MG.stops[
 if(MG.q.s===4&&MG.q.adDone&&MG.q.m1&&MG.q.jDone){adv(5);setTimeout(function(){say('ch2');},600);}save();refresh();}
 function refresh(){var m=STG,t=m.t(),o=m.o();MISSION.set(t,o);WPS=[];if(MG.q.s===0){STOPS.forEach(function(st,i){if(!MG.stops[i]){var b=bpos(st.n);if(b)WPS.push({x:b.x,z:b.z,keep:1});}});WP=null;return;}
 var ws=m.ws&&m.ws();if(ws&&ws.length){ws.forEach(function(w){WPS.push({x:w.x,z:w.z,keep:1});});WP=null;return;}var w=m.w&&m.w();if(w)WP={x:w.x,z:w.z,keep:1};}
-function bpos(n){var l=L.filter(function(q){return q.n===n;})[0];return l?{x:l.x,z:l.z}:null;}
+function bpos(n){var l=L.filter(function(q){return q.n===n||(n==='Stade'&&q.k==='stade');})[0];return l?{x:l.x,z:l.z}:null;}
 STG.t=function(){var s=MG.q.s;return s===0?'Prologue · Visite guidée':s===1?'Chapitre 1 · Les comptes':s===2?'Chapitre 1 · Le vestiaire':s===3?'Chapitre 1 · Un bureau en ville':s===4?'Chapitre 1 · Première semaine':'Chapitre 2 · Président au quotidien';};
 STG.o=function(){var s=MG.q.s;if(s===0){var n=STOPS.filter(function(x,i){return MG.stops[i];}).length;return 'Découvre les lieux clés ('+n+'/'+STOPS.length+') : va jusqu’à chaque bâtiment indiqué.';}
 if(s===1)return 'M. Delcourt, le banquier, t’attend à la Banque.';if(s===2)return 'Va voir '+GD.coach.n+' au centre d’entraînement.';if(s===3)return 'Mme Fontaine t’attend devant la Tour d’affaires : un bureau est à louer.';
@@ -1266,7 +1266,7 @@ if(q.s===3)b='<b style="color:#188038">✅ '+q.nm+'</b>';else if(q.s===2)b='<b>'
 return '<div style="border:1px solid #e3e3e3;border-radius:10px;padding:8px;margin:8px 0"><b>'+j[1]+'</b> <small style="background:#eef;border-radius:4px;padding:1px 6px">'+j[2]+'</small><br><small>'+e(j[3])+' par match · '+j[4]+'</small><div style="margin-top:6px">'+b+'</div></div>';}).join(''));}
 if(id==='vie'){var sk=MG.sick,B=function(l,v){return '<div style="margin:4px 0">'+l+' '+Math.round(v)+'%<div style="height:6px;background:#444;border-radius:4px"><div style="height:6px;width:'+Math.max(0,Math.min(100,v))+'%;background:#4caf50;border-radius:4px"></div></div></div>';};
 return '<h3>❤️ Vie perso</h3>'+(sk?'<p>🤒 <b>Vous êtes malade.</b> Reposez-vous ou soignez-vous.</p>':S.en<25?'<p>😮‍💨 <b>Vous êtes épuisé.</b></p>':'')+B('😴 Énergie',S.en)+B('🩺 Santé',S.hp)+B('🏋️ Forme',MG.sp===undefined?50:MG.sp)+B('👨‍👩‍👧 Famille',MG.fam)+['sport|🏋️ Faire du sport (1h30)','fam|👨‍👩‍👧 Temps en famille (2h)','rest|😴 Se reposer (1h)','care|💊 Se soigner (20k$)'].map(function(a){a=a.split('|');return '<button class="pb" data-vie="'+a[0]+'">'+a[1]+'</button>';}).join('');}
-if(id==='sav'){var h='<h3>💾 Sauvegardes</h3>';for(var i=1;i<4;i++){var o=null;try{o=JSON.parse(localStorage.getItem('fp_slot_'+i));}catch(x){}h+='<div class="vr"><span>Emplacement '+i+'<br><small>'+(o?o.l:'vide')+'</small></span></div><button class="pb" data-sv="'+i+'|s">Sauvegarder</button>'+(o?'<button class="pb" data-sv="'+i+'|l">Charger</button>':'');}return h+'<p class="mut">La partie est aussi sauvegardée automatiquement.</p>';}
+if(id==='sav'){var h='<h3>💾 Sauvegardes</h3>';for(var i=1;i<4;i++){var o=null;try{o=JSON.parse(localStorage.getItem('fp_slot_'+i));}catch(x){}h+='<div class="vr"><span>Emplacement '+i+'<br><small>'+(o?o.l:'vide')+'</small></span></div><button class="pb" data-sv="'+i+'|s">Sauvegarder</button>'+(o?'<button class="pb" data-sv="'+i+'|l">Charger</button>':'');}return h+'<p class="mut">La partie est aussi sauvegardée automatiquement.</p><button class="pb" data-newgame="1">🆕 Nouvelle partie (repartir de zéro)</button>';}
 return old(id);};
 function ctx(e2){return e2.target.closest;}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-go],[data-vie],[data-sv]');if(!b)return;
@@ -1285,7 +1285,7 @@ document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.
 // banque : location du stade
 var BK=L.filter(function(q){return q.k==='banque';})[0];if(BK)BK.a.push(['Payer la location du stade',function(){var d=MG.sdue||0;if(d<=0)return 'Aucune location de stade à payer.';if(S.club<d)return 'Compte du club insuffisant : '+e(d)+' à payer.';S.club=Math.round((S.club-d)*100)/100;MG.sdue=0;MG.snext=0;return '✅ Location du stade payée : '+e(d)+'.';}]);
 // jour après jour : famille, maladie, fatigue, rappels
-setInterval(function(){try{var d=today();if(MG.vd===d)return;MG.vd=d;
+setInterval(function(){try{var d=today();if(MG.vd===d||!MG.hist.length)return;MG.vd=d;
 MG.sp=Math.max(0,(MG.sp===undefined?50:MG.sp)-2);MG.fam=Math.max(0,MG.fam-1);
 if(MG.sick){S.hp=Math.max(5,S.hp-6);S.en=Math.max(0,S.en-10);if(Math.random()<.3){MG.sick=0;notify('😊 Vous êtes guéri.');}}
 else if(Math.random()<.03+(S.en<30?.08:0)+(S.hp<40?.1:0)-(MG.sp||50)/2000){MG.sick=1;notify('🤒 Vous êtes malade. Reposez-vous ou soignez-vous (Vie perso).');}
@@ -1294,7 +1294,7 @@ if(MG.fam<40){window.__addMsg('Maison (famille)','On ne te voit plus beaucoup…
 if(MG.office){var l=MG.office.next-d;if(l<=5){var t='Rappel : il reste '+Math.max(0,l)+' jour(s) pour payer le loyer du bureau ('+e(MG.office.fee)+').';window.__addMsg('Mme Fontaine (immobilier)',t);notify('📞 '+t);}}
 if(MG.sdue>0){var l2=MG.snext-d,t2=l2>=0?'Rappel : payez la location du stade ('+e(MG.sdue)+') à la banque. Il reste '+l2+' jour(s).':'Retard : la location du stade ('+e(MG.sdue)+') est impayée, passez à la banque !';window.__addMsg('M. Delcourt (banque)',t2);notify('🏦 '+t2);if(l2<0)MG.fans=Math.max(0,MG.fans-1);}
 }catch(x){}},5000);
-setTimeout(function(){try{addContact('Maison (famille)','06 12 00 00 10','x_famille');}catch(x){}},800);
+setInterval(function(){try{if(MG.hist.length>=1&&!S.ct.some(function(c){return c.n==='Maison (famille)';}))addContact('Maison (famille)','06 12 00 00 10','x_famille');}catch(x){}},5000);
 // caméraman et photographe Benji+ (gilet au logo)
 var cv=document.createElement('canvas');cv.width=256;cv.height=128;var cx=cv.getContext('2d');cx.fillStyle='#000';cx.fillRect(0,0,256,128);var tx=new THREE.CanvasTexture(cv),im=new Image();im.onload=function(){cx.drawImage(im,6,128/2-(244*im.height/im.width)/2,244,244*im.height/im.width);tx.needsUpdate=true;};im.src=LOGO;
 function man(cam){var g=new THREE.Group();function p(geo,mat,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(0,y,z||0);g.add(m);return m;}
@@ -1389,7 +1389,7 @@ gg.visible=!IE&&!RIDE&&!DRV;var tx,tz;if(MG.gm==='stay'&&GS){tx=GS.x;tz=GS.z;}el
 // jour : candidatures spontanées, offres publiées, rendez-vous
 setInterval(function(){try{var d=today();if(MG.cd===d)return;MG.cd=d;var C=MG.cands=MG.cands||[];
 JB.forEach(function(j){var q=MG.jb[j[0]];if(q&&q.s===1&&d>=q.d+1){q.s=0;C.push(cand(j[0],q.sal));notify('💼 Candidature reçue : '+C[C.length-1].nm+' ('+j[1]+')');}});
-if(C.length<6&&Math.random()<.6){var f=JB.filter(function(j){return !has(j[0]);});if(f.length){var c=cand(f[Math.floor(Math.random()*f.length)][0]);C.push(c);notify('💼 Nouvelle demande d’emploi : '+c.nm);}}
+if(MG.office&&C.length<6&&Math.random()<.6){var f=JB.filter(function(j){return !has(j[0]);});if(f.length){var c=cand(f[Math.floor(Math.random()*f.length)][0]);C.push(c);notify('💼 Nouvelle demande d’emploi : '+c.nm);}}
 var A=MG.apts||[],rest=[];A.forEach(function(a){if(a.d>d){rest.push(a);return;}var v=VIE[a.k];S.cash=Math.max(0,Math.round((S.cash-v[3])*1e7)/1e7);
 if(a.k==='sport'){S.en=Math.max(0,S.en-15);MG.sp=Math.min(100,(MG.sp||50)+10);}else if(a.k==='care'){MG.sick=0;S.hp=Math.min(100,S.hp+10);}else if(a.k==='fam'){MG.fam=Math.min(100,MG.fam+20);}else{S.en=Math.min(100,S.en+20);}
 notify('📅 Rendez-vous honoré : '+v[0]+'.');});MG.apts=rest;save();}catch(x){}},4000);
@@ -1413,6 +1413,17 @@ setInterval(function(){try{var h=(S.min%1440)/60,t=performance.now()/1000;Object
 if(has(id)){if(OFC.indexOf(id)>-1)on=k==='tour'&&MG.office&&h>=7&&h<18;else on=k==='maison'&&h>=8&&h<20;}
 if(on&&(!f||f.fb&&window.__spawnChar&&window.__PGready&&window.__PGready('pnj4.glb'))){var m=window.__spawnChar&&window.__PGready&&window.__PGready('pnj4.glb')?window.__spawnChar('pnj4.glb',VST,0,0,0):null;if(f&&f.fb)sc.remove(f.o);SFG[id]=f=m?{o:m.obj,fb:0}:{o:suit(),fb:1};}
 if(!f)return;f.o.visible=!!on;if(on){var r=IE.r;f.o.position.set(r.x+SPOS[id][0],Math.sin(t*3+id.length)*.03,r.z+SPOS[id][1]);f.o.rotation.y=Math.sin(t*.5+id.length)*.6+Math.PI;}});}catch(x){}},100);
+})();
+// ---- progression : les applications se débloquent avec l'histoire
+(function(){
+function has(k){return !!(MG.jb&&MG.jb[k]&&MG.jb[k].s===3);}
+window.__unl=function(id){var q=MG.q||{},st=q.s||0,m=MG.hist?MG.hist.length:0;
+switch(id){case 'club':return st>=1||m>0;case 'voy':case 'msg':case 'notif':return st>=4||m>0;case 'cal':case 'job':case 'bureau':return !!MG.office;
+case 'web':case 'vie':return m>=1;case 'tv':return !!q.jDone;case 'chf':return has('chf');case 'gar':return has('gar');}return true;};
+var NM={club:'Club',voy:'Voyages',msg:'Messages',notif:'Notifs',cal:'Calendrier',job:'Emplois',bureau:'Bureau',web:'Internet',vie:'Vie perso',tv:'Benji+',chf:'Chauffeur',gar:'Garde du corps'};
+setInterval(function(){try{var now=Object.keys(NM).filter(window.__unl);if(!MG.ua){MG.ua=now;return;}now.forEach(function(k){if(MG.ua.indexOf(k)<0){MG.ua.push(k);notify('📱 Nouvelle application : '+NM[k]);}});}catch(x){}},3000);
+document.addEventListener('click',function(ev){if(!ev.target.closest('[data-newgame]'))return;if(!confirm('Recommencer une nouvelle partie depuis le début ? La partie actuelle sera effacée (les emplacements de sauvegarde sont gardés).'))return;
+var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('fp_slot')!==0&&(k==='fp_game'||k==='fp_ct'||k==='fp_msg'||k==='fp_notif'||k==='fp_msgday'||k.indexOf('fp_mg_')===0))ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});location.reload();});
 })();
 // ---- tutoriel
 function tuto(){if(MG.tuto)return;var steps=[['#mis','Ta mission en cours, avec le chapitre et l’objectif. « Placer un repère » te montre où aller sur la carte.'],['#mm','La mini-carte : touche-la pour ouvrir la grande carte et poser un repère.'],['#phb','Ton téléphone : carte, taxi, banque, contacts… Le Bureau n’y fonctionne que depuis ton bureau loué.'],['#stick','Le joystick pour te déplacer. Plus tu l’inclines, plus tu avances.'],['#runb','Maintiens « Courir » pour accélérer.'],['#cam','Change de caméra (dessus ou 3e personne) et zoome avec + et −.']],i=0,ov=document.createElement('div');ov.id='tuto';document.body.appendChild(ov);open='tuto';
@@ -1438,7 +1449,8 @@ function who(){return [
 ['lea','Léa Marchand (journaliste)','06 12 00 00 07','J’attends vos déclarations pour La Gazette.'],
 ['capt','Karim (capitaine)','06 12 00 00 08','Le vestiaire est avec vous.'],
 ['ultr','Bernard (supporters)','06 12 00 00 09','On chantera fort au prochain match.']];}
-function sync(){who().forEach(function(w){var c=S.ct.filter(function(c){return c.n===w[1];})[0];if(!c)S.ct.push({n:w[1],num:w[2],call:'x_'+w[0]});else if(!c.call)c.call='x_'+w[0];});
+function MET(id){var q=MG.q||{};return id==='marc'?(q.s||0)>=4:id==='lea'?!!q.jDone:id==='valm'?!!q.val:id==='capt'?!!q.capt:id==='ultr'?!!q.ult:false;}
+function sync(){who().forEach(function(w){var c=S.ct.filter(function(c){return c.n===w[1];})[0];if(!c){if(MET(w[0]))S.ct.push({n:w[1],num:w[2],call:'x_'+w[0]});}else if(!c.call)c.call='x_'+w[0];});
 S.ct.forEach(function(c){if(!c.call)c.call='x_n'+c.num;});put('fp_ct',S.ct);}
 window.__addMsg=function(n,t){add(n,t);};
 function add(n,t,me){for(var q=MS.length-1;q>=0;q--)if(MS[q].n===n){if(!me&&MS[q].t===t&&!MS[q].me)return;break;}MS.push({n:n,t:t,me:me?1:0,u:me?0:1});MS=MS.slice(-80);put('fp_msg',MS);}
@@ -1455,7 +1467,7 @@ var c=S.ct.filter(function(c){return c.call===b.dataset.call;})[0];if(!c)return;
 if(id==='marc'){var pr=prep0();SC.tel=D(c.n,'Au téléphone',canPlay()?'Allô président ! Journée '+(MG.md+1)+' contre '+pr.opp+'. On lance le match ?':'Allô ! Un seul match par jour, président. Rappelez-moi demain.',[ok('J’arrive au stade.',null,function(){if(DRV){notify('Descendez d’abord de la voiture.');return;}var c=chp('marc')||{x:window.__stade.gate.x+5,z:window.__stade.gate.z+4};pl.x=c.x;pl.z=c.z+2;setTimeout(function(){say('m0');},300);},function(){return canPlay();}),ok('Jouez sans moi.',null,function(){startLive();if(LV){A('lvx').click();}},function(){return canPlay();}),ok('Raccrocher.',null)]);}
 else SC.tel=D(c.n,'Au téléphone','Allô président ! '+(w?w[3]:'Content de vous entendre.'),[ok('Raccrocher.',null)]);
 say('tel');});
-var last=-1;setInterval(function(){sync();if(!open&&today()!==last&&canPlay()){last=today();var k='fp_msgday',d=MG.sea+'/'+MG.md+'/'+last;try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}add('Marcel (stade)','Président, le match peut se jouer aujourd’hui. Appelez-moi !');notify('💬 Message de Marcel');}},3000);
+var last=-1;setInterval(function(){sync();if(!open&&today()!==last&&canPlay()&&MET('marc')){last=today();var k='fp_msgday',d=MG.sea+'/'+MG.md+'/'+last;try{if(localStorage.getItem(k)===d)return;localStorage.setItem(k,d);}catch(e){}add('Marcel (stade)','Président, le match peut se jouer aujourd’hui. Appelez-moi !');notify('💬 Message de Marcel');}},3000);
 setTimeout(sync,500);
 })();
 // ---- chapitre 2 : président au quotidien (suite de l'histoire, PNJ qui vivent leur vie)
