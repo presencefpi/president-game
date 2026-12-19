@@ -28,7 +28,7 @@
 "generer-manifeste.py": "84ce1e23e796",
 "hospital-1.glb": "cd2a87be9d1c",
 "index.html": "bb01925d2901",
-"jeu3d.html": "fc58f33ce1c1",
+"jeu3d.html": "7466bb9f4de9",
 "lampe_voiture.glb": "7b64e3193bde",
 "lumiere_naturelle.jpg": "711a10683b41",
 "ma_maison.glb": "eacf9461cc6b",
@@ -73,5 +73,5 @@
 "voiture_vip2.glb": "cde4c53aecd8",
 "voiture_vip2_trafic.glb": "0a443fcad8ba"
 },
-"version": "116d719783"
+"version": "61758e3d5d"
 }

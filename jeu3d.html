@@ -627,7 +627,7 @@ var tk=window.__TK?window.__TK():null;if(tk&&!tk.done&&tk.g.visible&&Math.abs(tk
 (window.__AG?window.__AG():[]).forEach(function(q){if(q.vi&&q.x<1000&&Math.hypot(v.x-q.x,v.z-q.z)<r+.5){q.bt=0;hit=1;}});
 CR.forEach(function(c){var cx=c.h?c.pos:c.line+c.dir*2.3,cz=c.h?c.line+c.dir*2.3:c.pos;if(Math.abs(cx-v.x)<8&&Math.abs(cz-v.z)<8){var h0=hit;f({x:cx,z:cz,w:c.h?4.4:2,d:c.h?2:4.4});if(hit&&!h0)c.hold=1;}});
 v.x=Math.max(-176,Math.min(176,v.x));v.z=Math.max(-176,Math.min(176,v.z));if(hit)v.v*=.4;}
-function addVeh(id,n,g,x,z,a,wid,len){var v={id:id,n:n,g:g,x:x,z:z,a:a,hx:x,hz:z,ha:a,v:0,r:Math.max(1.1,wid*.6),len:len,wid:wid,o:{x:x,z:z,w:0,d:0},fuel:id==='bus'?60:70};setO(v);VEH.push(v);g.position.set(x,0,z);g.rotation.y=a;}
+function addVeh(id,n,g,x,z,a,wid,len){if(id==='car')tintGlass(g,wid,len);var v={id:id,n:n,g:g,x:x,z:z,a:a,hx:x,hz:z,ha:a,v:0,r:Math.max(1.1,wid*.6),len:len,wid:wid,o:{x:x,z:z,w:0,d:0},fuel:id==='bus'?60:70};setO(v);VEH.push(v);g.position.set(x,0,z);g.rotation.y=a;}
 function loadVeh(url,len,cb){new THREE.GLTFLoader().load(url,function(g){var o=g.scene;o.traverse(function(n){if(n.isMesh){n.frustumCulled=false;var ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(function(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;}mt.metalness=0;mt.needsUpdate=true;});}});
 var b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);var s=len/sz.z;
 cb(function(tn){var w=new THREE.Group(),k=o.clone();if(tn)k.traverse(function(n){if(n.isMesh){n.material=n.material.clone();n.material.color.set(tn);}});k.scale.setScalar(s);k.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.add(k);sc.add(w);return w;},sz.x*s,len,sz.y*s);},undefined,function(){});}
@@ -658,7 +658,7 @@ if(!RIDE&&!last&&t(pl.x,pl.z,1.6))return true;return false;}
 function moveTK(dt){var k=TK;if(!k||k.done)return;var t=k.path[k.i],dx=t.x-k.x,dz=t.z-k.z,d=Math.hypot(dx,dz);
 if(d>=1.2){var ux=dx/d,uz=dz/d;k.hh=Math.abs(ux)>Math.abs(uz);k.dr=(k.hh?ux:uz)>0?1:-1;k.ln=RD.reduce(function(p,r){var v=k.hh?k.z:k.x;return Math.abs(r-v)<Math.abs(p-v)?r:p;},RD[0]);}
 if(d>=1.2&&tkBlocked(k,dx/d,dz/d)&&((k.bw=(k.bw||0)+dt)<30)){k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;if(RIDE){pl.x=k.x;pl.z=k.z;ang=k.a;pg.visible=false;}return;}k.bw=0;
-if(d<(k.i>=k.path.length-1?3.2:1.2)){k.i++;if(k.i>=k.path.length){k.done=1;if(k.cb)k.cb();return;}}else{k.x+=dx/d*k.sp*dt;k.z+=dz/d*k.sp*dt;k.a+=AV(Math.atan2(dx,dz)-k.a)*Math.min(1,dt*8);}
+if(d<(k.i>=k.path.length-1?3.2:1.2)){k.i++;if(k.i>=k.path.length){k.done=1;if(k.cb)k.cb();return;}}else{var spd=k.sp;if(k.i>=k.path.length-1)spd=Math.max(4,Math.min(spd,d*1.4));k.x+=dx/d*spd*dt;k.z+=dz/d*spd*dt;k.a+=AV(Math.atan2(dx,dz)-k.a)*Math.min(1,dt*8);}
 k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;
 if(RIDE){pl.x=k.x;pl.z=k.z;ang=k.a;pg.visible=false;if(!tp)yaw+=AV(k.a+Math.PI-yaw)*Math.min(1,dt*3);}}
 function laneFix(p){if(p.length<2)return p;var segs=[],i;for(i=0;i<p.length-1;i++){var dx=p[i+1].x-p[i].x,dz=p[i+1].z-p[i].z;if(Math.hypot(dx,dz)<.5){segs.push(null);continue;}var h=Math.abs(dx)>=Math.abs(dz),c=h?(p[i].z+p[i+1].z)/2:(p[i].x+p[i+1].x)/2,line=RD.reduce(function(a,r){return Math.abs(r-c)<Math.abs(a-c)?r:a;},RD[0]),dir=(h?dx:dz)>0?1:-1;segs.push({h:h,lane:line+dir*2.3});}
@@ -668,15 +668,28 @@ var b=roadSnap(pl.x,pl.z),sg=(b.ax==='h'?b.x:b.z)>0?-1:1,s0=b.ax==='h'?{x:Math.m
 notify('🚕 Taxi demandé… il arrive.');var g=TXMK('#ffd24a');sc.add(g);
 var pth=laneFix([s0,{x:b.x,z:b.z}]);TK={g:g,x:pth[0].x,z:pth[0].z,a:Math.atan2(pth[1].x-pth[0].x,pth[1].z-pth[0].z),path:pth,i:1,sp:17,cb:taxiAsk};}
 function taxiAsk(){panelShow('🚕 Taxi','Bonjour Président ! Où allez-vous ?',L.map(function(l){var dest=roadSnap(l.dx,l.dz),fare=Math.max(10,Math.min(30,Math.round((8+plen(route({ax:roadSnap(TK.x,TK.z).ax,line:roadSnap(TK.x,TK.z).line,x:TK.x,z:TK.z},dest))/12)/5)*5))/1e6;return [l.i+' '+l.n+' · '+fare+' M$',function(){return startRide(l,dest,fare);}];}).concat([['Annuler la course',function(){TK.g.visible=false;TK=null;panelHide();}]]));}
-function startRide(l,dest,fare){if(S.cash<fare)return 'Compte perso insuffisant pour cette course.';S.cash=+(S.cash-fare).toFixed(7);var sn=roadSnap(TK.x,TK.z);TK.path=laneFix(route({ax:sn.ax,line:sn.line,x:TK.x,z:TK.z},dest));TK.x=TK.path[0].x;TK.z=TK.path[0].z;TK.i=1;TK.sp=15;TK.done=0;RIDE=l;panelHide();open='ride';
+function startRide(l,dest,fare){if(S.cash<fare)return 'Compte perso insuffisant pour cette course.';S.cash=+(S.cash-fare).toFixed(7);var sn=roadSnap(TK.x,TK.z);TK.path=laneFix(route({ax:sn.ax,line:sn.line,x:TK.x,z:TK.z},dest));TK.path=pullTo(TK.path,(TK.drv&&l.k==='maison'&&homeSpot())||curbSpot(roadSnap(l.dx,l.dz),TK.a));TK.x=TK.path[0].x;TK.z=TK.path[0].z;TK.i=1;TK.sp=15;TK.done=0;RIDE=l;panelHide();open='ride';
 TK.cb=function(){arriveRide(l,fare,true);};}
 // ===== AJOUT : arrivée en voiture → stationnement au bord de la route + bouton « Sortie » =====
 var PKOFF=4.7;
-function curbSpot(sn){var sd=sn.ax==='h'?(sn.z>=sn.line?1:-1):(sn.x>=sn.line?1:-1);return sn.ax==='h'?{x:sn.x,z:sn.line+sd*PKOFF,sd:sd,ax:'h'}:{x:sn.line+sd*PKOFF,z:sn.z,sd:sd,ax:'v'};}
-function homeSpot(){var v=carV();return(v&&v.hx!==undefined)?{x:v.hx,z:v.hz,a:v.ha,ms:2200,sd:-1,ax:'h',home:1}:null;}
-function glide(k,x,z,a,ms,cb){var x0=k.x,z0=k.z,a0=k.a,t0=performance.now();k.gl=1;(function s(){var p=Math.min(1,(performance.now()-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;k.x=x0+(x-x0)*e;k.z=z0+(z-z0)*e;if(a!==null&&a!==undefined)k.a=a0+AV(a-a0)*e;k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;if(RIDE&&TK===k){pl.x=k.x;pl.z=k.z;ang=k.a;}if(p<1)requestAnimationFrame(s);else{k.gl=0;if(cb)cb();}})();}
-function arriveRide(l,fare,taxi){var k=TK;if(!k)return;var sn=roadSnap(l.dx,l.dz),cs=(!taxi&&l.k==='maison'&&homeSpot())||curbSpot(sn);
+function curbSpot(sn,a0){var sd=sn.ax==='h'?(sn.z>=sn.line?1:-1):(sn.x>=sn.line?1:-1),c0=a0||0,aa=sn.ax==='h'?(Math.abs(AV(Math.PI/2-c0))<=Math.PI/2?Math.PI/2:-Math.PI/2):(Math.abs(AV(-c0))<=Math.PI/2?0:Math.PI);return sn.ax==='h'?{x:sn.x,z:sn.line+sd*PKOFF,sd:sd,ax:'h',a:aa}:{x:sn.line+sd*PKOFF,z:sn.z,sd:sd,ax:'v',a:aa};}
+function homeSpot(){var v=carV();return(v&&v.hx!==undefined)?{x:v.hx,z:v.hz,a:v.ha,ms:1500,sd:-1,ax:'h',home:1}:null;}
+// la voiture s'arrête ~10 m avant sa place puis se range en douceur (courbe, cap qui tourne, freinage progressif)
+function pullTo(p,sp){var n=p.length;if(n<2||!sp)return p;var a=p[n-2],b=p[n-1],dx=b.x-a.x,dz=b.z-a.z,L=Math.hypot(dx,dz);if(L<6)return p;var ux=dx/L,uz=dz/L,t=((sp.x-a.x)*ux+(sp.z-a.z)*uz)-10;t=Math.max(L*.25,Math.min(L,t));var q=p.slice();q[n-1]={x:a.x+ux*t,z:a.z+uz*t};return q;}
+function glide(k,x,z,a,ms,cb){var x0=k.x,z0=k.z,a0=k.a,ta=(a===null||a===undefined)?a0:a;if(Math.abs(AV(ta-a0))>Math.PI/2)ta+=Math.PI;
+var d=Math.hypot(x-x0,z-z0),c=Math.max(1.2,d*.42),p1x=x0+Math.sin(a0)*c,p1z=z0+Math.cos(a0)*c,p2x=x-Math.sin(ta)*c,p2z=z-Math.cos(ta)*c,dur=Math.max(ms||900,d/4.2*1000),t0=performance.now();k.gl=1;
+(function s(){var p=Math.min(1,(performance.now()-t0)/dur),e=1-Math.pow(1-p,1.6),u=1-e;
+k.x=u*u*u*x0+3*u*u*e*p1x+3*u*e*e*p2x+e*e*e*x;k.z=u*u*u*z0+3*u*u*e*p1z+3*u*e*e*p2z+e*e*e*z;
+var dx=3*u*u*(p1x-x0)+6*u*e*(p2x-p1x)+3*e*e*(x-p2x),dz=3*u*u*(p1z-z0)+6*u*e*(p2z-p1z)+3*e*e*(z-p2z);
+if(Math.hypot(dx,dz)>.01)k.a=Math.atan2(dx,dz);if(p>=1)k.a=ta;
+k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;if(RIDE&&TK===k){pl.x=k.x;pl.z=k.z;ang=k.a;}
+if(p<1)requestAnimationFrame(s);else{k.gl=0;if(cb)cb();}})();}
+function arriveRide(l,fare,taxi){var k=TK;if(!k)return;var sn=roadSnap(l.dx,l.dz),cs=(!taxi&&l.k==='maison'&&homeSpot())||curbSpot(sn,k.a);
 glide(k,cs.x,cs.z,cs.a,cs.ms||900,function(){k.arr={l:l,fare:fare,taxi:taxi,sd:cs.sd,ax:cs.ax,home:cs.home};notify('🚗 Arrivé : '+l.n+'. Appuie sur « Sortie » pour descendre.');});}
+// vitres noires : on fonce les matériaux de verre et on masque l'habitacle (personne ne voit l'intérieur)
+function tintGlass(g,wid,len){try{g.traverse(function(n){if(!n.isMesh||!n.material)return;var arr=Array.isArray(n.material)?n.material:[n.material],out=arr.map(function(mt){var nm=(mt.name||'')+' '+(n.name||'');if(/glass|vitre|window|windscreen|windshield|verre|parabrise|vidrio/i.test(nm)||(mt.transparent&&mt.opacity<.99)){var c=mt.clone();c.map=null;if(c.color)c.color.set('#04060a');c.transparent=true;c.opacity=.97;c.metalness=0;c.roughness=.08;c.needsUpdate=true;return c;}return mt;});n.material=Array.isArray(n.material)?out:out[0];});
+var bb=new THREE.Box3().setFromObject(g),H=bb.max.y-bb.min.y,W=bb.max.x-bb.min.x,Lg=bb.max.z-bb.min.z,s=g.scale&&g.scale.x?g.scale.x:1;if(!(H>0.5)||!(W>0.5)||!(Lg>0.5))return;
+var bx=new THREE.Mesh(new THREE.BoxGeometry(W*.8/s,H*.34/s,Lg*.7/s),new THREE.MeshBasicMaterial({color:'#04060a'}));bx.position.set(((bb.min.x+bb.max.x)/2-g.position.x)/s,(bb.min.y+H*.69-g.position.y)/s,((bb.min.z+bb.max.z)/2-g.position.z)/s);g.add(bx);}catch(e){console.error('vitres',e);}}
 function exitRide(){var k=TK;if(!k||!k.arr||!RIDE||k.gl)return;var a=k.arr,l=a.l;k.arr=null;
 if(a.ax==='h'){pl.x=k.x;pl.z=k.z+a.sd*2.8;ang=a.sd>0?0:Math.PI;}else{pl.x=k.x+a.sd*2.8;pl.z=k.z;ang=a.sd>0?Math.PI/2:-Math.PI/2;}
 pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;window.__rv=Date.now()+3000;
@@ -1408,7 +1421,7 @@ var DR={home:0,busy:0},lastAsk=0,prevK=null;
 function hm(){var l=L.filter(function(x){return x.k==='maison';})[0];return roadSnap(l?l.dx:0,l?l.dz:0);}
 function me(){return roadSnap(pl.x,pl.z);}
 function car(){if(TK&&TK.drv)return TK;var v=carV();if(!v){notify('Vous n’avez pas de voiture personnelle.');return null;}if(TK||RIDE)return null;TK={g:v.g,x:v.x,z:v.z,a:v.a||0,path:[{x:v.x,z:v.z}],i:1,sp:17,done:1,drv:1,veh:v};return TK;}
-function go(d,cb,curb){var k=car();if(!k)return;if(DRV===k.veh){notify('Descendez de la voiture.');return;}var sn=roadSnap(k.x,k.z);k.path=laneFix(route({ax:sn.ax,line:sn.line,x:k.x,z:k.z},d));k.x=k.path[0].x;k.z=k.path[0].z;k.i=1;k.sp=17;k.done=0;k.cb=function(){var sp=curb===true?curbSpot(d):curb;if(sp)glide(k,sp.x,sp.z,sp.a,sp.ms||900,cb);else if(cb)cb();};}
+function go(d,cb,curb){var k=car();if(!k)return;if(DRV===k.veh){notify('Descendez de la voiture.');return;}var sn=roadSnap(k.x,k.z);k.path=laneFix(route({ax:sn.ax,line:sn.line,x:k.x,z:k.z},d));if(curb)k.path=pullTo(k.path,curb===true?curbSpot(d,k.a):curb);k.x=k.path[0].x;k.z=k.path[0].z;k.i=1;k.sp=17;k.done=0;k.cb=function(){var sp=curb===true?curbSpot(d,k.a):curb;if(sp)glide(k,sp.x,sp.z,sp.a,sp.ms||900,cb);else if(cb)cb();};}
 function park(){if(TK&&TK.drv)TK=null;}
 (function lp2(){requestAnimationFrame(lp2);try{if(window.__rv&&Date.now()<window.__rv&&!DRV&&!RIDE&&!LV)pg.visible=true;var k=TK;if(k&&k.veh){if(DRV===k.veh&&!RIDE){TK=null;return;}var v=k.veh;v.x=k.x;v.z=k.z;v.a=k.a;v.v=0;setO(v);}}catch(x){}})();
 function fuel(then){var G=L.filter(function(x){return x.k==='gas';})[0];if(!G)return;DR.busy=1;go(roadSnap(G.dx,G.dz),function(){notify('⛽ Le chauffeur fait le plein…');S.cash=Math.round((S.cash-.00004)*1e7)/1e7;setTimeout(function(){DR.busy=0;then();},4000);});}
@@ -1440,7 +1453,7 @@ function pj(l){return {sh:0,sat:.05,lum:l,pat:0,hat:'none',hair:'#2a1c12',beard:
 function rdy(){return window.__spawnChar&&window.__PGready&&window.__PGready('pnj4.glb');}
 var gm=null,cm=null,gw=0;
 (function lp(){requestAnimationFrame(lp);var n=performance.now(),dt=Math.min(.1,(n-gl)/1000);gl=n;try{
-var k=TK,wc=has('chf')&&k&&k.veh&&DRV!==k.veh;
+var k=TK,wc=false;
 if(wc){if(!cm&&rdy()){cm=window.__spawnChar('pnj4.glb',pj(.2),k.x,k.z,0);if(cm&&window.__playChar)window.__playChar(cm,'Idle');}
 if(cm){var sa=Math.sin(k.a),ca=Math.cos(k.a);cm.obj.visible=true;cm.obj.position.set(k.x-ca*.42+sa*.25,cm.foot+.35,k.z+sa*.42+ca*.25);cm.obj.rotation.y=k.a;}}else if(cm)cm.obj.visible=false;
 if(!has('gar')){if(gg)gg.visible=false;return;}
@@ -1591,7 +1604,7 @@ SC.j3=D('Léa Marchand','Journaliste · La Gazette',function(){return {deny:'Un 
 SC.aren=function(){var on=MG.ad&&MG.ad.on;return D('M. Barrel','AffichePro · Publicité',on?'Président ! Vos écrans ont fait un carton : +22 % d’audience. Je vous propose d’étendre le partenariat : 25 k$ par match si vous nous cédez la bâche géante sur la façade du stade.':'Président ! J’ai réfléchi à votre refus… et aux écrans qui restent vides. Je reviens avec une offre plus sage : 15 k$ par match, sans clause cachée (sauf les petites).',on?[ok('Accepter la bâche (25 k$/match).','arok',function(){MG.ad.fee=.025;MG.fans=Math.max(5,MG.fans-1);}),ok('Non, la façade reste propre.','arno',function(){MG.fans=Math.min(100,MG.fans+2);})]:[ok('Accepter 15 k$ par match.','arok',function(){sign(.015);}),ok('Toujours non.','arno')]);};
 SC.arok=D('M. Barrel','AffichePro · Publicité','Excellent ! (Il sort un stylo, puis un deuxième, au cas où.) Mes équipes passent lundi installer tout ça.',[ok('Avec plaisir.',null,function(){MG.q.c=7;MG.q.endM=played()+4;logI('AffichePro : nouvel accord publicitaire.');save();refresh();})]);
 SC.arno=D('M. Barrel','AffichePro · Publicité','Très bien, président. On garde le contact (et ma carte de visite, qui commence à jaunir).',[ok('À bientôt.',null,function(){MG.q.c=7;MG.q.endM=played()+4;save();refresh();})]);
-SC.ch3=D('Narrateur','Fin du chapitre 2','Quelques semaines ont passé. Le club a un bureau, un contrat, des supporters qui chantent (parfois contre toi) et un voisin qui ne te salue plus depuis la parcelle 14. Le plus dur reste à venir : l’hiver, le mercato, et un certain M. Valmont qui t’a à l’œil. Chapitre 3 : « L’hiver du président » — bientôt.',[ok('À suivre…',null,function(){MG.q.c=8;logI('Fin du chapitre 2.');save();refresh();})]);
+SC.ch3=D('Narrateur','Fin du chapitre 2','Quelques semaines ont passé. Le club a un bureau, un contrat, des supporters qui chantent (parfois contre toi) et un voisin qui ne te salue plus depuis la parcelle 14. Le plus dur reste à venir : l’hiver, le mercato, et un certain M. Valmont qui t’a à l’œil. Chapitre 3 : « L’hiver du président » commence maintenant.',[ok('Allons-y.',null,function(){MG.q.c=8;MG.q.h=1;logI('Fin du chapitre 2. Début du chapitre 3 : L’hiver du président.');notify('❄️ Chapitre 3 : la neige tombe sur le stade. Théo, le jardinier, t’attend (repère).');save();refresh();})]);
 // objectifs, repères
 function pend4(){var o=[],w=[];if(!MG.q.m1){var m=chp('marc');o.push('va au stade : Marcel t’attend à l’entrée sud (repère) · appuie sur « 💬 Parler à Marcel » pour lancer ta première journée');if(m)w.push(m);}
 else if(!MG.q.jDone){var l=chp('lea');o.push('Léa Marchand, la journaliste, t’attend devant le stade');if(l)w.push(l);}
@@ -1618,6 +1631,72 @@ if(c===6&&today()>=(MG.q.cT||0)){p=chp('barr');if(p)w.push(p);}
 if(c===7){p=chp('marc');if(p)w.push(p);}
 return w;};
 STG.w=function(){return null;};
+// ---- chapitre 3 : « L'hiver du président » (la pelouse gèle, mercato d'hiver, Valmont, le voisin, le match de Noël)
+var CH3=[
+{id:'jard',n:'Théo (jardinier)',spi:3,b:'Stade',dx:12,sc:function(){return 'w1';},show:function(){return MG.q.h===1;},done:function(){return MG.q.h>=2;}},
+{id:'agt',n:'Samir Benali (agent)',spi:5,b:'Tour d’affaires',dx:9,sc:function(){return 'w2';},show:function(){return MG.q.h===2&&played()>=(MG.q.hM||0);},done:function(){return MG.q.h>=3;}},
+{id:'voi',n:'M. Pouliot (voisin)',spi:2,b:'Maison',dx:8,sc:function(){return 'w4';},show:function(){return MG.q.h===4&&today()>=(MG.q.hT||0);},done:function(){return MG.q.h>=5;}},
+{id:'sro',n:'Sœur Odile',spi:6,b:'Hôpital',dx:0,sc:function(){return 'w5';},show:function(){return MG.q.h===5&&played()>=(MG.q.hM||0);},done:function(){return MG.q.h>=6;}}];
+OUT.jard=Object.assign({},OUT.capt,{sh:90});OUT.agt=Object.assign({},OUT.barr,{sh:200});OUT.voi=Object.assign({},OUT.ultr,{sh:150,lum:.9});OUT.sro=Object.assign({},OUT.banq,{sh:0,sat:.05,lum:.35});
+CH3.forEach(function(c){CH.push(c);placeCh(c);});
+CH.forEach(function(c){if(c.id==='valm'){var s0=c.sc,sh0=c.show,dn0=c.done,ev=function(){return MG.q.h===3&&today()>=(MG.q.hT||0)&&hr()>=18&&hr()<23;};c.sc=function(){return MG.q.h===3?'w3':s0();};c.show=function(){return sh0()||ev();};c.done=function(){return MG.q.h>=3?MG.q.h>=4:dn0();};c.back=ev;}});
+var VN='Président des '+(GD.rivals[0]||'Rovers');
+// 1. la pelouse gèle
+SC.w1=D('Théo','Jardinier du stade','Président ! La première neige est tombée cette nuit et la pelouse ressemble à une pâtisserie. Si on ne fait rien, elle gèle : les joueurs glissent, le ballon rebondit n’importe comment, et moi je perds mes derniers cheveux. Trois solutions, aucune n’est gratuite.',[
+ok('Chauffage de pelouse : 40 k$ (club).','w1b',function(){S.club=r2(S.club-.04);MG.q.hw='heat';MG.morale=Math.min(100,MG.morale+4);},function(){return S.club>=.04;}),
+ok('Des bâches : 10 k$ (club).','w1b',function(){S.club=r2(S.club-.01);MG.q.hw='tarp';MG.morale=Math.min(100,MG.morale+1);},function(){return S.club>=.01;}),
+ok('On joue sur le gel. Ça forge le caractère.','w1b',function(){MG.q.hw='none';MG.morale=Math.max(10,MG.morale-4);}),
+ok('Je réfléchis.',null)]);
+SC.w1b=D('Théo','Jardinier du stade',function(){return {heat:'Chauffage installé ! La pelouse fume comme une soupe, les joueurs adorent, et un supporter demande déjà si on peut chauffer les gradins.',tarp:'(Il déroule les bâches avec la grâce d’un homme qui plie un drap trop grand.) Ça tiendra… tant que le vent ne se lève pas.',none:'(Il hausse les épaules.) Comme vous voudrez. J’apporterai des chaussettes de rechange aux défenseurs.'}[MG.q.hw]||'Très bien, président.';},[ok('Merci, Théo.',null,function(){MG.q.h=2;MG.q.hM=played()+2;logI('Chapitre 3 : la pelouse gèle (solution : '+MG.q.hw+').');notify('📈 Le mercato d’hiver ouvre dans 2 journées : Samir Benali t’attendra devant la Tour d’affaires.');save();refresh();})]);
+// 2. le mercato d'hiver
+SC.w2=D('Samir Benali','Agent de joueurs',function(){return 'Président ! Samir Benali, agent. En hiver, tout le monde dort, sauf les agents. J’ai un ailier de 19 ans, rapide comme un huissier un jour de loyer, et un défenseur de 31 ans qui a vu des choses. Chacun a sa commission, bien sûr.';},[
+ok('Signez l’ailier de 19 ans (70 k$, club).','w2b',function(){var p=genP(1);MG.sq.push({id:p.id,n:p.n,pos:'FW',o:Math.max(58,p.o),a:19,sal:.1,ct:3});S.club=r2(S.club-.07);MG.morale=Math.min(100,MG.morale+3);MG.q.ag='young';logI('Mercato d’hiver : '+p.n+' (ailier, 19 ans) rejoint le club.');},function(){return S.club>=.07&&MG.sq.length<30;}),
+ok('Je prends le défenseur expérimenté (50 k$, club).','w2b',function(){var p=genP(1);MG.sq.push({id:p.id,n:p.n,pos:'DF',o:Math.max(60,p.o+4),a:31,sal:.09,ct:2});S.club=r2(S.club-.05);MG.morale=Math.min(100,MG.morale+2);MG.q.ag='vet';logI('Mercato d’hiver : '+p.n+' (défenseur, 31 ans) rejoint le club.');},function(){return S.club>=.05&&MG.sq.length<30;}),
+ok('Non merci. Le groupe actuel me suffit.','w2b',function(){MG.q.ag='no';MG.morale=Math.min(100,MG.morale+1);}),
+ok('Je réfléchis.',null)]);
+SC.w2b=D('Samir Benali','Agent de joueurs',function(){return {young:'Excellent choix. Il court tellement vite qu’il se fatigue lui-même. (Il tend un stylo.) Si un grand club l’appelle un jour, c’est moi qui décroche.',vet:'Un défenseur expérimenté : il ne court pas, il sait où le ballon va tomber. Ça économise des jambes.',no:'Un président qui ne dépense pas en hiver… ou qui garde ses munitions pour l’été. Je note, je note.'}[MG.q.ag]||'À bientôt, président.';},[ok('À bientôt, Samir.',null,function(){MG.q.h=3;MG.q.hT=today()+1;logI('Chapitre 3 : mercato d’hiver réglé ('+MG.q.ag+').');notify('✉️ M. Valmont veut te voir demain soir, 18 h, au Restaurant.');save();refresh();})]);
+// 3. la proposition de Valmont
+SC.w3=D('M. Valmont',VN,function(){var pre={ally:'Mon allié de la division 3 ! ',rival:'Mon adversaire préféré. ',shady:'Mon ami discret. (Il baisse la voix.) '}[MG.q.val]||'Président. ';return pre+'La Ligue prépare une « contribution d’hiver » : cinq pour cent des recettes des clubs de division 3, reversés aux gros clubs au nom de la solidarité. Solidarité avec qui, je vous le demande ? Le vote a lieu bientôt. J’ai besoin de savoir où vous vous placez.';},[
+ok('Je m’oppose à cette taxe, avec les petits clubs.','w3b',function(){MG.q.vote='against';MG.fans=Math.min(100,MG.fans+3);}),
+ok('Je vote pour : la solidarité se respecte (+30 k$ de subvention).','w3b',function(){MG.q.vote='for';S.club=r2(S.club+.03);MG.fans=Math.max(5,MG.fans-3);}),
+ok('Je m’abstiens.','w3b',function(){MG.q.vote='abst';})]);
+SC.w3b=D('M. Valmont',VN,function(){var v=MG.q.vote,r=MG.q.val;if(v==='against')return r==='shady'?'Prudence : ceux qui s’opposent à la Ligue reçoivent parfois des lettres charmantes. Mais bon, nous avons nos petits arrangements, vous et moi.':r==='rival'?'Tiens, nous sommes d’accord, pour une fois. Ne vous y habituez pas.':'La division 3 fait front, enfin. (Il lève son verre de jus d’orange.) Ça, c’est de la politique.';if(v==='for')return '(Il repose lentement son verre.) Vous votez pour ? Les petits clubs s’en souviendront. Et moi aussi, président.';return 'S’abstenir : le courage de ceux qui veulent rester aimés de tout le monde.';},[ok('Bonne soirée, Monsieur Valmont.',null,function(){MG.q.h=4;MG.q.hT=today()+1;logI('Chapitre 3 : vote de la contribution d’hiver ('+MG.q.vote+').');notify('🏠 M. Pouliot, ton voisin, veut te voir demain devant ta villa.');save();refresh();})]);
+// 4. le voisin de la parcelle 14
+SC.w4=D('M. Pouliot','Voisin',function(){return MG.q.cadOK?'Président, voisin ! Je ne tourne pas autour du pot : depuis votre chantier de la parcelle 14, ma sieste est devenue un concert de bétonnière, et votre maison fait de l’ombre à mes tomates.':'Président, voisin ! Vous avez laissé passer la parcelle 14, et un promoteur compte y bâtir six étages. Mes tomates vont mourir, et moi avec. Vous pourriez peut-être intervenir ?';},[
+ok('Je vous invite en tribune présidentielle dimanche.','w4b',function(){MG.q.nb='friend';MG.fans=Math.min(100,MG.fans+2);}),
+ok('Je vous dédommage : 20 k$ (compte perso).','w4b',function(){S.cash=r2(S.cash-.02);MG.q.nb='paid';MG.fans=Math.min(100,MG.fans+1);},function(){return S.cash>=.02;}),
+ok('Ce n’est pas mon problème, désolé.','w4b',function(){MG.q.nb='war';MG.fans=Math.max(5,MG.fans-2);})]);
+SC.w4b=D('M. Pouliot','Voisin',function(){return {friend:'(Il rougit.) La tribune présidentielle ? Je ressortirai mon écharpe de 1998. Et je rapporterai des tomates. Pour l’équipe, pas pour vous.',paid:'Vingt mille dollars… (Il compte deux fois, par politesse.) Je ne dirai plus rien. Mon chien, lui, continuera d’aboyer.',war:'Très bien. (Il tourne les talons.) On verra ce que le conseil de quartier en pense.'}[MG.q.nb]||'Bonne journée.';},[ok('Bonne journée, voisin.',null,function(){MG.q.h=5;MG.q.hM=played()+2;logI('Chapitre 3 : le voisin de la parcelle 14 ('+MG.q.nb+').');notify('🎄 Noël approche : Sœur Odile prépare un match caritatif.');save();refresh();})]);
+// 5. le match de Noël
+SC.w5=D('Sœur Odile','Service de pédiatrie',function(){return 'Président, Sœur Odile, service de pédiatrie. À Noël, les enfants ne demandent qu’une chose : voir un vrai match avec un vrai président qui ne gagne pas toujours. Notre association organise un match de Noël caritatif. Pouvons-nous compter sur vous ?';},[
+ok('Je reverse la recette d’un match (50 k$, club).','w5b',function(){S.club=r2(S.club-.05);MG.fans=Math.min(100,MG.fans+8);MG.morale=Math.min(100,MG.morale+3);MG.q.noel='give';},function(){return S.club>=.05;}),
+ok('Je donne 20 k$ de ma poche.','w5b',function(){S.cash=r2(S.cash-.02);MG.fans=Math.min(100,MG.fans+4);MG.q.noel='pocket';},function(){return S.cash>=.02;}),
+ok('Le club a ses dettes, je regrette.','w5b',function(){MG.fans=Math.max(5,MG.fans-3);MG.q.noel='no';})]);
+SC.w5b=D('Sœur Odile','Service de pédiatrie',function(){return {give:'Que le ciel vous le rende, et que votre attaquant vise mieux qu’à l’entraînement.',pocket:'Merci, président. Les enfants ont déjà choisi la couleur de leurs ballons.',no:'Je comprends. (Elle sourit avec la patience d’un arbitre.) Nos portes restent ouvertes.'}[MG.q.noel]||'Merci.';},[ok('Joyeux Noël, ma sœur.',null,function(){MG.q.h=6;MG.q.endH=played()+3;logI('Chapitre 3 : match de Noël ('+MG.q.noel+').');save();refresh();})]);
+// fin du chapitre 3
+SC.ch4=D('Narrateur','Fin du chapitre 3',function(){var hw={heat:'une pelouse chauffée qui a fait des envieux',tarp:'une pelouse sous bâches qui a tenu (presque) jusqu’au bout',none:'une pelouse gelée que les défenseurs n’oublieront pas'}[MG.q.hw]||'un terrain sauvé tant bien que mal',vt={against:'tu as fait front avec les petits clubs',for:'tu as voté la contribution de la Ligue',abst:'tu t’es abstenu avec une rare élégance'}[MG.q.vote]||'tu as évité de prendre parti',nb={friend:'ton voisin porte à nouveau l’écharpe de 1998',paid:'ton voisin ne dit plus rien (son chien, si)',war:'ton voisin t’a promis une pétition'}[MG.q.nb]||'ton voisin boude';return 'L’hiver se termine. Le club a tenu : '+hw+', '+vt+', et '+nb+'. Valmont te regarde désormais autrement. Le printemps arrive, avec ses ambitions, ses rumeurs et ses factures. Chapitre 4 — bientôt.';},[ok('À suivre…',null,function(){MG.q.h=7;S.xp=(S.xp||0)+30;logI('Fin du chapitre 3 : L’hiver du président.');notify('🏆 Chapitre 3 terminé ! (+30 XP)');save();refresh();})]);
+// objectifs et repères du chapitre 3
+var _t3=STG.t,_o3=STG.o,_w3=STG.ws;
+function inC3(){return MG.q.s>=5&&MG.q.c>=8&&MG.q.h;}
+var T3=['','La pelouse gèle','Le mercato d’hiver','Une proposition de Valmont','Le voisin de la parcelle 14','Le match de Noël','Les fêtes se terminent'];
+STG.t=function(){if(!inC3())return _t3();var h=MG.q.h;return h>=7?'Chapitre 4 à venir':'Chapitre 3 · '+T3[h];};
+STG.o=function(){if(!inC3())return _o3();var h=MG.q.h;
+if(h===1)return 'Théo, le jardinier, t’attend près du stade (repère) : la pelouse gèle.';
+if(h===2)return played()<(MG.q.hM||0)?'Joue encore '+((MG.q.hM||0)-played())+' journée(s) de championnat : le mercato d’hiver ouvre bientôt.':'Samir Benali, agent de joueurs, t’attend devant la Tour d’affaires (repère).';
+if(h===3)return today()<(MG.q.hT||0)?'M. Valmont t’attend demain soir au Restaurant (passe la nuit à la villa pour accélérer le temps).':(hr()>=18&&hr()<23?'M. Valmont t’attend au Restaurant (repère).':'M. Valmont reçoit entre 18 h et 23 h au Restaurant. Il est '+hh()+'.');
+if(h===4)return today()<(MG.q.hT||0)?'Ton voisin passera demain devant ta villa.':'M. Pouliot, ton voisin, t’attend devant ta villa (repère).';
+if(h===5)return played()<(MG.q.hM||0)?'Joue encore '+((MG.q.hM||0)-played())+' journée(s) : Noël approche.':'Sœur Odile t’attend devant l’hôpital (repère).';
+if(h===6)return 'Joue encore '+Math.max(0,(MG.q.endH||0)-played())+' journée(s) pour clore le chapitre.';
+return 'Gère ton club : bureau, matchs, mercato, événements.';};
+STG.ws=function(){if(!inC3())return _w3();var h=MG.q.h,w=[],p;
+if(h===1){p=chp('jard');if(p)w.push(p);}
+if(h===2&&played()>=(MG.q.hM||0)){p=chp('agt');if(p)w.push(p);}
+if(h===3&&today()>=(MG.q.hT||0)){p=chp('valm');if(p)w.push(p);}
+if(h===4&&today()>=(MG.q.hT||0)){p=chp('voi');if(p)w.push(p);}
+if(h===5&&played()>=(MG.q.hM||0)){p=chp('sro');if(p)w.push(p);}
+return w;};
+setInterval(function(){try{if(MG.q.s>=5&&MG.q.c===8&&!MG.q.h){MG.q.h=1;save();refresh();}
+if(MG.q.h===6&&played()>=(MG.q.endH||0)&&!open&&!DRV&&!IE&&!LV)say('ch4');}catch(e){console.error('ch3',e);}},1500);
 // chaque minute de jeu : rappels, fin de chapitre, repères toujours à jour
 var _h=-1,_d=-1,_ms=-1,hint4=0;
 setInterval(function(){try{if(MG.q.shadyT&&today()>=MG.q.shadyT){MG.q.shadyT=0;var f=Math.min(S.cash,MG.jb&&MG.jb.avo&&MG.jb.avo.s===3?.05:.1);S.cash=r2(S.cash-f);logI('Contrôle fiscal suite à l’arrangement avec M. Valmont : amende '+fmt(f)+'.');notify('⚠ Contrôle fiscal : amende de '+fmt(f)+' (arrangement discret).');}
