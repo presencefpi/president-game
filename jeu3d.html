@@ -258,6 +258,15 @@ if(!THREE.GLTFLoader&&!window.__gl){window.__gl=1;loadJS('https://cdn.jsdelivr.n
 var cv=A('cv'),W,H,dpr,cam;
 var WXH=null,LAMPS=null,LNEAR={x:0,y:5.4,z:0,on:0},HLP=[],HLX=null,IE=null,REP={},TOAST=null; // déclarés ici (avant tout) : la météo et l'éclairage public les renseignent plus bas
 var S={cash:2,club:GD.fund,hp:70,en:60,min:540,car:true,xp:0,city:GD.club.city,wall:0,ct:(function(){try{return JSON.parse(localStorage.getItem('fp_ct')||'[]');}catch(e){return [];}})()};
+// ===== AJOUT : reprise au dernier jour + horloge basée sur l'heure réelle (continue même téléphone ouvert / onglet en arrière-plan) =====
+try{var ST0=JSON.parse(localStorage.getItem('fp_state')||'null');if(ST0&&ST0.club===GD.club.name&&ST0.min>0){S.min=ST0.min;if(ST0.hp!=null)S.hp=ST0.hp;if(ST0.en!=null)S.en=ST0.en;if(ST0.xp!=null)S.xp=ST0.xp;if(ST0.city)S.city=ST0.city;}}catch(e){}
+var __lt=0;
+function tickT(){var n=Date.now();if(__lt){var d=(n-__lt)/1000;if(d>0)S.min+=Math.min(d,300)*1.5;}__lt=n;}
+function saveState(){if(window.__noSave)return;try{localStorage.setItem('fp_state',JSON.stringify({club:GD.club.name,min:S.min,hp:S.hp,en:S.en,xp:S.xp,city:S.city}));}catch(e){}}
+setInterval(tickT,1000);setInterval(saveState,2000);
+document.addEventListener('visibilitychange',function(){tickT();if(document.hidden)saveState();});
+window.addEventListener('pagehide',saveState);
+setInterval(function(){var e=document.getElementById('phclk'),c=document.getElementById('clock');if(e&&c)e.textContent=c.textContent;},1000);
 A('cname').textContent=GD.club.name;A('clogo').src=GD.logo;
 var seed=11;function R(){seed=(seed*16807)%2147483647;return seed/2147483647;}
 function pick(a){return a[Math.floor(R()*a.length)];}
@@ -566,7 +575,7 @@ var WALLS=['linear-gradient(160deg,#1d2a4d,#0b0f1f)','linear-gradient(160deg,#c9
 try{S.wall=+localStorage.getItem('fp_wall')||0;}catch(e){}
 function carV(){return VEH.filter(function(v){return v.id==='car';})[0];}
 function phg(id){var h='',cv0=carV();A('phk').textContent=A('clock').textContent;PC.style.background=WALLS[S.wall%6];
-if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M$</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M$</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
+if(id==='lock')h='<div style="text-align:center;padding-top:26px"><div style="font-size:58px;font-weight:700" id="phclk">'+A('clock').textContent+'</div><div>Jour '+(Math.floor(S.min/1440)+1)+' · '+(wx()==='pluie'?'🌧️':'☀️')+' '+S.city+'</div></div><div class="vr" style="margin-top:24px"><span>⛽ Ma voiture</span><b>'+(cv0?Math.round(cv0.fuel)+'%':'—')+'</b></div><div class="vr"><span>💳 Compte perso</span><b>'+S.cash+' M$</b></div><div class="vr"><span>🏟️ Compte club</span><b>'+S.club+' M$</b></div><div class="vr"><span>👥 Contacts</span><b>'+S.ct.length+'</b></div><button class="pb" style="margin-top:22px" data-ap="home">▲ Applications</button>';
 else if(id==='home')h='<div class="apps">'+[['❤️','Santé','sante'],['💳','Banque','banque'],['🏟️','Club','club'],['🗺️','Carte','carte'],['✈️','Voyages','voy'],['🚕','Taxi','taxi'],['🚗','Voiture','voit'],['👥','Contacts','ct'],['💬','Messages','msg'],['📅','Calendrier','cal'],['🌐','Internet','web'],['💼','Emplois','job'],['📺','Benji+','tv'],['🚘','Chauffeur','chf'],['🛡️','Garde du corps','gar'],['❤️','Vie perso','vie'],['💾','Sauvegardes','sav'],['🔔','Notifs','notif'],['⛅','Météo','meteo'],['📋','Bureau','bureau'],['🎯','Objectifs','obj'],['⚙️','Réglages','reg']].filter(function(a){return window.__unl?window.__unl(a[2]):true;}).map(function(a){return '<div class="app" data-ap="'+a[2]+'"><div class="ai">'+a[0]+'</div>'+a[1]+'</div>';}).join('')+'</div>';
 else if(id==='sante')h='<h3>Santé : '+S.hp+'%</h3>'+bar(S.hp,'#4cc38a')+'<h3>Énergie : '+S.en+'%</h3>'+bar(S.en,'#f2b134')+'<p class="mut">Dors à la maison ou à l’hôtel, soigne-toi à l’hôpital, baigne-toi dans ta piscine.</p>';
 else if(id==='banque')h='<h3>💳 Compte personnel</h3><p style="font-size:28px;margin:4px 0"><b>'+S.cash+' M$</b></p><p class="mut">Essence, shopping, voyages, taxi, biens.</p><h3>🏟️ Compte du club</h3><p style="font-size:28px;margin:4px 0"><b>'+S.club+' M$</b></p><p class="mut">Réservé aux besoins du club.</p><button class="pb" data-act="t1">Club → perso : 0,1 M$</button><button class="pb" data-act="t2">Perso → club : 0,1 M$</button><div id="vm" class="mut"></div>';
@@ -598,7 +607,7 @@ if(t.dataset.ap){if(t.dataset.ap==='carte'){A('phone').style.display='none';open
 if(t.dataset.tv){var q=t.dataset.tv.split('|');trip(q[0],q[1]);return;}
 var a=t.dataset.act,vm=A('vm');
 if(a==='out'){try{localStorage.removeItem('fp_account');}catch(x){}location.reload();}
-else if(a==='new'){if(t.dataset.ok){try{localStorage.removeItem('fp_account');localStorage.removeItem('fp_game');localStorage.removeItem('fp_ct');['fp_msg','fp_notif','fp_msgday'].forEach(function(k){localStorage.removeItem(k);});}catch(x){}location.href='demarrage.html';}else{t.dataset.ok=1;t.textContent='Confirmer : effacer ma partie ?';}}
+else if(a==='new'){if(t.dataset.ok){try{localStorage.removeItem('fp_account');localStorage.removeItem('fp_game');localStorage.removeItem('fp_state');window.__noSave=1;localStorage.removeItem('fp_ct');['fp_msg','fp_notif','fp_msgday'].forEach(function(k){localStorage.removeItem(k);});}catch(x){}location.href='demarrage.html';}else{t.dataset.ok=1;t.textContent='Confirmer : effacer ma partie ?';}}
 else if(a==='taxi'){A('phone').style.display='none';open=null;callTaxi();}
 else if(a==='loc'){var c1=carV();if(c1){WP={x:c1.x,z:c1.z};vm.textContent='Repère placé sur la carte.';}}
 else if(a==='dep'){rescue();}
@@ -618,7 +627,7 @@ var tk=window.__TK?window.__TK():null;if(tk&&!tk.done&&tk.g.visible&&Math.abs(tk
 (window.__AG?window.__AG():[]).forEach(function(q){if(q.vi&&q.x<1000&&Math.hypot(v.x-q.x,v.z-q.z)<r+.5){q.bt=0;hit=1;}});
 CR.forEach(function(c){var cx=c.h?c.pos:c.line+c.dir*2.3,cz=c.h?c.line+c.dir*2.3:c.pos;if(Math.abs(cx-v.x)<8&&Math.abs(cz-v.z)<8){var h0=hit;f({x:cx,z:cz,w:c.h?4.4:2,d:c.h?2:4.4});if(hit&&!h0)c.hold=1;}});
 v.x=Math.max(-176,Math.min(176,v.x));v.z=Math.max(-176,Math.min(176,v.z));if(hit)v.v*=.4;}
-function addVeh(id,n,g,x,z,a,wid,len){var v={id:id,n:n,g:g,x:x,z:z,a:a,v:0,r:Math.max(1.1,wid*.6),len:len,wid:wid,o:{x:x,z:z,w:0,d:0},fuel:id==='bus'?60:70};setO(v);VEH.push(v);g.position.set(x,0,z);g.rotation.y=a;}
+function addVeh(id,n,g,x,z,a,wid,len){var v={id:id,n:n,g:g,x:x,z:z,a:a,hx:x,hz:z,ha:a,v:0,r:Math.max(1.1,wid*.6),len:len,wid:wid,o:{x:x,z:z,w:0,d:0},fuel:id==='bus'?60:70};setO(v);VEH.push(v);g.position.set(x,0,z);g.rotation.y=a;}
 function loadVeh(url,len,cb){new THREE.GLTFLoader().load(url,function(g){var o=g.scene;o.traverse(function(n){if(n.isMesh){n.frustumCulled=false;var ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(function(mt){if(mt.map){mt.map.encoding=THREE.LinearEncoding;mt.map.needsUpdate=true;}mt.metalness=0;mt.needsUpdate=true;});}});
 var b=new THREE.Box3().setFromObject(o),sz=new THREE.Vector3(),c=new THREE.Vector3();b.getSize(sz);b.getCenter(c);var s=len/sz.z;
 cb(function(tn){var w=new THREE.Group(),k=o.clone();if(tn)k.traverse(function(n){if(n.isMesh){n.material=n.material.clone();n.material.color.set(tn);}});k.scale.setScalar(s);k.position.set(-c.x*s,-b.min.y*s,-c.z*s);w.add(k);sc.add(w);return w;},sz.x*s,len,sz.y*s);},undefined,function(){});}
@@ -654,13 +663,27 @@ k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;
 if(RIDE){pl.x=k.x;pl.z=k.z;ang=k.a;pg.visible=false;if(!tp)yaw+=AV(k.a+Math.PI-yaw)*Math.min(1,dt*3);}}
 function laneFix(p){if(p.length<2)return p;var segs=[],i;for(i=0;i<p.length-1;i++){var dx=p[i+1].x-p[i].x,dz=p[i+1].z-p[i].z;if(Math.hypot(dx,dz)<.5){segs.push(null);continue;}var h=Math.abs(dx)>=Math.abs(dz),c=h?(p[i].z+p[i+1].z)/2:(p[i].x+p[i+1].x)/2,line=RD.reduce(function(a,r){return Math.abs(r-c)<Math.abs(a-c)?r:a;},RD[0]),dir=(h?dx:dz)>0?1:-1;segs.push({h:h,lane:line+dir*2.3});}
 var out=p.map(function(q){return{x:q.x,z:q.z};});for(i=0;i<p.length;i++){[segs[i-1],segs[i]].forEach(function(sg){if(!sg)return;if(sg.h)out[i].z=sg.lane;else out[i].x=sg.lane;});}return out;}
-function callTaxi(){if(!TXMK){notify('Taxi indisponible pour le moment.');return;}if(DRV){notify('Descends d’abord de ta voiture.');return;}if(TK||RIDE)return;
+function callTaxi(){if(!TXMK){notify('Taxi indisponible pour le moment.');return;}if(DRV){notify('Descends d’abord de ta voiture.');return;}if(TK&&TK.drv&&!RIDE&&!TK.arr&&!TK.gl&&TK.done)TK=null;if(TK||RIDE)return;
 var b=roadSnap(pl.x,pl.z),sg=(b.ax==='h'?b.x:b.z)>0?-1:1,s0=b.ax==='h'?{x:Math.max(-170,Math.min(170,b.x+sg*50)),z:b.z}:{x:b.x,z:Math.max(-170,Math.min(170,b.z+sg*50))};
 notify('🚕 Taxi demandé… il arrive.');var g=TXMK('#ffd24a');sc.add(g);
 var pth=laneFix([s0,{x:b.x,z:b.z}]);TK={g:g,x:pth[0].x,z:pth[0].z,a:Math.atan2(pth[1].x-pth[0].x,pth[1].z-pth[0].z),path:pth,i:1,sp:17,cb:taxiAsk};}
 function taxiAsk(){panelShow('🚕 Taxi','Bonjour Président ! Où allez-vous ?',L.map(function(l){var dest=roadSnap(l.dx,l.dz),fare=Math.max(10,Math.min(30,Math.round((8+plen(route({ax:roadSnap(TK.x,TK.z).ax,line:roadSnap(TK.x,TK.z).line,x:TK.x,z:TK.z},dest))/12)/5)*5))/1e6;return [l.i+' '+l.n+' · '+fare+' M$',function(){return startRide(l,dest,fare);}];}).concat([['Annuler la course',function(){TK.g.visible=false;TK=null;panelHide();}]]));}
 function startRide(l,dest,fare){if(S.cash<fare)return 'Compte perso insuffisant pour cette course.';S.cash=+(S.cash-fare).toFixed(7);var sn=roadSnap(TK.x,TK.z);TK.path=laneFix(route({ax:sn.ax,line:sn.line,x:TK.x,z:TK.z},dest));TK.x=TK.path[0].x;TK.z=TK.path[0].z;TK.i=1;TK.sp=15;TK.done=0;RIDE=l;panelHide();open='ride';
-TK.cb=function(){pl.x=l.dx;pl.z=l.dz;pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;notify('🏁 Arrivé : '+l.n+' (−'+fare+' M$, compte perso)');var k=TK;TK=null;setTimeout(function(){k.g.visible=false;},800);};}
+TK.cb=function(){arriveRide(l,fare,true);};}
+// ===== AJOUT : arrivée en voiture → stationnement au bord de la route + bouton « Sortie » =====
+var PKOFF=4.7;
+function curbSpot(sn){var sd=sn.ax==='h'?(sn.z>=sn.line?1:-1):(sn.x>=sn.line?1:-1);return sn.ax==='h'?{x:sn.x,z:sn.line+sd*PKOFF,sd:sd,ax:'h'}:{x:sn.line+sd*PKOFF,z:sn.z,sd:sd,ax:'v'};}
+function homeSpot(){var v=carV();return(v&&v.hx!==undefined)?{x:v.hx,z:v.hz,a:v.ha,ms:2200,sd:-1,ax:'h',home:1}:null;}
+function glide(k,x,z,a,ms,cb){var x0=k.x,z0=k.z,a0=k.a,t0=performance.now();k.gl=1;(function s(){var p=Math.min(1,(performance.now()-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;k.x=x0+(x-x0)*e;k.z=z0+(z-z0)*e;if(a!==null&&a!==undefined)k.a=a0+AV(a-a0)*e;k.g.position.set(k.x,0,k.z);k.g.rotation.y=k.a;if(RIDE&&TK===k){pl.x=k.x;pl.z=k.z;ang=k.a;}if(p<1)requestAnimationFrame(s);else{k.gl=0;if(cb)cb();}})();}
+function arriveRide(l,fare,taxi){var k=TK;if(!k)return;var sn=roadSnap(l.dx,l.dz),cs=(!taxi&&l.k==='maison'&&homeSpot())||curbSpot(sn);
+glide(k,cs.x,cs.z,cs.a,cs.ms||900,function(){k.arr={l:l,fare:fare,taxi:taxi,sd:cs.sd,ax:cs.ax,home:cs.home};notify('🚗 Arrivé : '+l.n+'. Appuie sur « Sortie » pour descendre.');});}
+function exitRide(){var k=TK;if(!k||!k.arr||!RIDE||k.gl)return;var a=k.arr,l=a.l;k.arr=null;
+if(a.ax==='h'){pl.x=k.x;pl.z=k.z+a.sd*2.8;ang=a.sd>0?0:Math.PI;}else{pl.x=k.x+a.sd*2.8;pl.z=k.z;ang=a.sd>0?Math.PI/2:-Math.PI/2;}
+pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;window.__rv=Date.now()+3000;
+if(a.taxi){notify('🏁 Arrivé : '+l.n+' (−'+a.fare+' M$, compte perso)');TK=null;setTimeout(function(){k.g.visible=false;},800);}
+else{notify('🏁 Arrivé : '+l.n+'.');if(a.home){TK=null;notify('🏠 Arrivé : '+l.n+'. Le chauffeur a garé la voiture.');}}}
+var SRT=document.createElement('button');SRT.id='sortie';SRT.textContent='🚪 Sortie';SRT.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 200px);z-index:9;padding:14px 30px;border-radius:26px;border:0;background:#2e8b57;color:#fff;font-weight:bold;font-size:18px;box-shadow:0 4px 14px rgba(0,0,0,.45);display:none';document.body.appendChild(SRT);SRT.onclick=exitRide;
+setInterval(function(){var k=TK,on=!!(RIDE&&k&&k.arr&&!k.gl);SRT.style.display=on?'block':'none';if(on&&!open)open='ride';},250);
 var NAMES=['Léa','Hugo','Inès','Karim','Sofia','Mateo','Chloé','Luca','Aïcha','Noah','Emma','Yanis'],SUR=['Martin','Bernard','Costa','Rossi','Keller','Duval','Moreno','Haddad'];
 NP.forEach(function(q,i){q.nm=NAMES[i%12]+' '+SUR[(i*5)%8];q.num='06 '+('0'+(10+i*7)%100).slice(-2)+' '+('0'+(20+i*13)%100).slice(-2)+' '+('0'+(30+i*17)%100).slice(-2);});
 function nearNPC(){var b=null,bd=3;NP.forEach(function(q){var d=Math.hypot(pl.x-q.x,pl.z-q.z);if(d<bd){bd=d;b=q;}});return b;}
@@ -1280,7 +1303,7 @@ notify(m);return phg('vie');}
 var q=b.dataset.sv.split('|'),n=q[0];
 if(q[1]==='s'){var o={};for(var i=0;i<localStorage.length;i++){var k2=localStorage.key(i);if(k2.indexOf('fp')===0&&k2.indexOf('fp_slot')!==0)o[k2]=localStorage.getItem(k2);}
 try{localStorage.setItem('fp_slot_'+n,JSON.stringify({l:new Date().toLocaleString()+' · '+GD.club.name+' · J'+MG.md+' · club '+e(S.club),d:o}));notify('💾 Partie sauvegardée (emplacement '+n+').');}catch(x){notify('Sauvegarde impossible (stockage plein).');}return phg('sav');}
-if(confirm('Charger cet emplacement ? La partie actuelle sera remplacée.')){var s2=JSON.parse(localStorage.getItem('fp_slot_'+n)).d,ks=[];for(var j=0;j<localStorage.length;j++){var kk=localStorage.key(j);if(kk.indexOf('fp')===0&&kk.indexOf('fp_slot')!==0)ks.push(kk);}ks.forEach(function(x){localStorage.removeItem(x);});for(var x in s2)localStorage.setItem(x,s2[x]);location.reload();}});
+if(confirm('Charger cet emplacement ? La partie actuelle sera remplacée.')){var s2=JSON.parse(localStorage.getItem('fp_slot_'+n)).d,ks=[];for(var j=0;j<localStorage.length;j++){var kk=localStorage.key(j);if(kk.indexOf('fp')===0&&kk.indexOf('fp_slot')!==0)ks.push(kk);}ks.forEach(function(x){localStorage.removeItem(x);});for(var x in s2)localStorage.setItem(x,s2[x]);window.__noSave=1;location.reload();}});
 document.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&ev.target.id==='wq'){window.__q=ev.target.value;phg('wb:s');}});
 // banque : location du stade
 var BK=L.filter(function(q){return q.k==='banque';})[0];if(BK)BK.a.push(['Payer la location du stade',function(){var d=MG.sdue||0;if(d<=0)return 'Aucune location de stade à payer.';if(S.club<d)return 'Compte du club insuffisant : '+e(d)+' à payer.';S.club=Math.round((S.club-d)*100)/100;MG.sdue=0;MG.snext=0;return '✅ Location du stade payée : '+e(d)+'.';}]);
@@ -1385,19 +1408,22 @@ var DR={home:0,busy:0},lastAsk=0,prevK=null;
 function hm(){var l=L.filter(function(x){return x.k==='maison';})[0];return roadSnap(l?l.dx:0,l?l.dz:0);}
 function me(){return roadSnap(pl.x,pl.z);}
 function car(){if(TK&&TK.drv)return TK;var v=carV();if(!v){notify('Vous n’avez pas de voiture personnelle.');return null;}if(TK||RIDE)return null;TK={g:v.g,x:v.x,z:v.z,a:v.a||0,path:[{x:v.x,z:v.z}],i:1,sp:17,done:1,drv:1,veh:v};return TK;}
-function go(d,cb){var k=car();if(!k)return;if(DRV===k.veh){notify('Descendez de la voiture.');return;}var sn=roadSnap(k.x,k.z);k.path=laneFix(route({ax:sn.ax,line:sn.line,x:k.x,z:k.z},d));k.x=k.path[0].x;k.z=k.path[0].z;k.i=1;k.sp=17;k.done=0;k.cb=cb;}
+function go(d,cb,curb){var k=car();if(!k)return;if(DRV===k.veh){notify('Descendez de la voiture.');return;}var sn=roadSnap(k.x,k.z);k.path=laneFix(route({ax:sn.ax,line:sn.line,x:k.x,z:k.z},d));k.x=k.path[0].x;k.z=k.path[0].z;k.i=1;k.sp=17;k.done=0;k.cb=function(){var sp=curb===true?curbSpot(d):curb;if(sp)glide(k,sp.x,sp.z,sp.a,sp.ms||900,cb);else if(cb)cb();};}
 function park(){if(TK&&TK.drv)TK=null;}
 (function lp2(){requestAnimationFrame(lp2);try{if(window.__rv&&Date.now()<window.__rv&&!DRV&&!RIDE&&!LV)pg.visible=true;var k=TK;if(k&&k.veh){if(DRV===k.veh&&!RIDE){TK=null;return;}var v=k.veh;v.x=k.x;v.z=k.z;v.a=k.a;v.v=0;setO(v);}}catch(x){}})();
 function fuel(then){var G=L.filter(function(x){return x.k==='gas';})[0];if(!G)return;DR.busy=1;go(roadSnap(G.dx,G.dz),function(){notify('⛽ Le chauffeur fait le plein…');S.cash=Math.round((S.cash-.00004)*1e7)/1e7;setTimeout(function(){DR.busy=0;then();},4000);});}
-function ride(l){var k=TK;if(!k||!k.drv)return 'Le chauffeur n’est pas là.';DR.home=0;var r=startRide(l,roadSnap(l.dx,l.dz),0);if(typeof r==='string')return r;TK.cb=function(){pl.x=l.dx;pl.z=l.dz;pg.visible=true;RIDE=null;open=null;S.min+=10;S.xp+=5;notify('🏁 Arrivé : '+l.n+'.');TK=null;window.__rv=Date.now()+3000;};return '';}
+function ride(l){var k=TK;if(!k||!k.drv)return 'Le chauffeur n’est pas là.';DR.home=0;var r=startRide(l,roadSnap(l.dx,l.dz),0);if(typeof r==='string')return r;TK.cb=function(){arriveRide(l,0,false);};return '';}
 function dest(){panelShow('🚘 Chauffeur','Où allez-vous ?',L.map(function(l){return [l.i+' '+l.n,function(){return ride(l);}];}).concat([['Annuler',function(){panelHide();return '';}]]));}
-function oRide(){var k=car();if(!k)return '';DR.home=0;if(Math.hypot(k.x-pl.x,k.z-pl.z)>25){go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');dest();});return 'Je viens vous chercher.';}dest();return '';}
-function oOut(){DR.home=1;go(hm(),function(){park();notify('🏠 Le chauffeur est rentré avec la voiture.');});return 'Je rentre à la maison.';}
-function oFuel(home){if(home)DR.home=1;fuel(function(){go(home?hm():me(),function(){if(home)park();notify(home?'🏠 Plein fait : retour à la maison.':'🚘 Plein fait : le chauffeur est revenu.');});});return 'Je fais le plein.';}
+function oRide(){var k=car();if(!k)return '';DR.home=0;if(Math.hypot(k.x-pl.x,k.z-pl.z)>25){go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');dest();},true);return 'Je viens vous chercher.';}dest();return '';}
+function oOut(){DR.home=1;go(hm(),function(){park();notify('🏠 Le chauffeur est rentré avec la voiture.');},homeSpot());return 'Je rentre à la maison.';}
+function oFuel(home){if(home)DR.home=1;fuel(function(){go(home?hm():me(),function(){if(home)park();notify(home?'🏠 Plein fait : retour à la maison.':'🚘 Plein fait : le chauffeur est revenu.');},home?homeSpot():true);});return 'Je fais le plein.';}
 function oFol(){MG.cf=MG.cf===0?1:0;DR.home=0;save();return MG.cf===0?'Compris, je reste ici.':'Je reste toujours près de vous.';}
 function menu(){if(!has('chf')||DRV||RIDE)return;if(!car())return;panelShow('🚘 '+MG.jb.chf.nm,'À vos ordres, président. Que dois-je faire ?',[['🚗 Monter · aller à une adresse',oRide],['🏠 Rentre seul',oOut],['⛽ Plein, puis reviens',function(){return oFuel(0);}],['⛽ Plein, puis rentre',function(){return oFuel(1);}],['Rien, merci',function(){panelHide();return '';}]]);}
+function chCall(){if(!has('chf'))return;if(DRV||RIDE){notify('Descendez d’abord du véhicule.');return;}if(!car())return;DR.home=0;
+panelShow('📞 '+MG.jb.chf.nm,'« J’arrive patron ! »',[['Raccrocher',function(){panelHide();return '';}]]);
+go(me(),function(){notify('🚘 '+MG.jb.chf.nm+' est arrivé. À vos ordres !');if(!open&&!DRV&&!RIDE&&!LV&&!IE)menu();},true);}
 function chf(a){if(!has('chf'))return;if(DRV||RIDE){notify('Descendez d’abord du véhicule.');return;}var m='';
-if(a==='come'){DR.home=0;go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');});m='Le chauffeur arrive.';}
+if(a==='come'){DR.home=0;go(me(),function(){notify('🚘 Votre chauffeur est arrivé.');},true);m='Le chauffeur arrive.';}
 else if(a==='ride'){A('phone').style.display='none';open=null;m=oRide();}
 else if(a==='out')m=oOut();else if(a==='fb')m=oFuel(0);else if(a==='fh')m=oFuel(1);else if(a==='follow')m=oFol();
 if(m)notify('🚘 '+m);}
@@ -1425,7 +1451,7 @@ var mv=d>.5?1:0;if(gm&&mv!==gw){gw=mv;if(window.__playChar)window.__playChar(gm,
 function gmenu(){panelShow('🛡️ '+MG.jb.gar.nm,'À vos ordres, président.',[['🚶 Suis-moi',function(){MG.gm='follow';return 'Je vous suis.';}],['✋ Reste ici',function(){MG.gm='stay';GS={x:pl.x,z:pl.z};return 'Je reste ici.';}],['Rien, merci',function(){panelHide();return '';}]]);}
 // contacts : le numéro arrive avec l'embauche ; on appelle pour donner des ordres
 setInterval(function(){try{JB.forEach(function(j,ix){if(!has(j[0]))return;var q=MG.jb[j[0]],n=q.nm+' ('+j[1].toLowerCase()+')';if(!S.ct.some(function(c){return c.n===n;}))addContact(n,'06 12 02 0'+(ix+1),'x_'+j[0]);});}catch(x){}},3000);
-document.addEventListener('click',function(ev){var b=ev.target.closest('[data-call]');if(!b)return;var c=b.dataset.call;if(c!=='x_chf'&&c!=='x_gar')return;ev.stopPropagation();ev.preventDefault();var x=A('phx');if(x)x.click();setTimeout(function(){if(c==='x_chf')menu();else gmenu();},250);},true);
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-call]');if(!b)return;var c=b.dataset.call;if(c!=='x_chf'&&c!=='x_gar')return;ev.stopPropagation();ev.preventDefault();var x=A('phx');if(x)x.click();setTimeout(function(){if(c==='x_chf')chCall();else gmenu();},250);},true);
 // jour : candidatures spontanées, offres publiées, rendez-vous
 setInterval(function(){try{var d=today();if(MG.cd===d)return;MG.cd=d;var C=MG.cands=MG.cands||[];
 JB.forEach(function(j){var q=MG.jb[j[0]];if(q&&q.s===1&&d>=q.d+1){q.s=0;C.push(cand(j[0],q.sal));notify('💼 Candidature reçue : '+C[C.length-1].nm+' ('+j[1]+')');}});
@@ -1463,7 +1489,7 @@ case 'web':case 'vie':return m>=1;case 'tv':return !!q.jDone;case 'chf':case 'ga
 var NM={club:'Club',voy:'Voyages',msg:'Messages',notif:'Notifs',cal:'Calendrier',job:'Emplois',bureau:'Bureau',web:'Internet',vie:'Vie perso',tv:'Benji+',chf:'Chauffeur',gar:'Garde du corps'};
 setInterval(function(){try{var now=Object.keys(NM).filter(window.__unl);if(!MG.ua){MG.ua=now;return;}now.forEach(function(k){if(MG.ua.indexOf(k)<0){MG.ua.push(k);notify('📱 Nouvelle application : '+NM[k]);}});}catch(x){}},3000);
 document.addEventListener('click',function(ev){if(!ev.target.closest('[data-newgame]'))return;if(!confirm('Recommencer une nouvelle partie depuis le début ? La partie actuelle sera effacée (les emplacements de sauvegarde sont gardés).'))return;
-var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('fp_slot')!==0&&(k==='fp_game'||k==='fp_ct'||k==='fp_msg'||k==='fp_notif'||k==='fp_msgday'||k.indexOf('fp_mg_')===0))ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});location.reload();});
+var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('fp_slot')!==0&&(k==='fp_game'||k==='fp_state'||k==='fp_ct'||k==='fp_msg'||k==='fp_notif'||k==='fp_msgday'||k.indexOf('fp_mg_')===0))ks.push(k);}ks.forEach(function(k){localStorage.removeItem(k);});window.__noSave=1;location.reload();});
 })();
 // ---- tutoriel
 function tuto(){if(MG.tuto)return;var steps=[['#mis','Ta mission en cours, avec le chapitre et l’objectif. « Placer un repère » te montre où aller sur la carte.'],['#mm','La mini-carte : touche-la pour ouvrir la grande carte et poser un repère.'],['#phb','Ton téléphone : carte, taxi, banque, contacts… Le Bureau n’y fonctionne que depuis ton bureau loué.'],['#stick','Le joystick pour te déplacer. Plus tu l’inclines, plus tu avances.'],['#runb','Maintiens « Courir » pour accélérer.'],['#cam','Change de caméra (dessus ou 3e personne) et zoome avec + et −.']],i=0,ov=document.createElement('div');ov.id='tuto';document.body.appendChild(ov);open='tuto';
@@ -2403,7 +2429,7 @@ if(IE)SV.forEach(function(c){c.visible=false;});};
 var PCOL=PCOL||function(){};
 function AV(a){return Math.atan2(Math.sin(a),Math.cos(a));}
 function frame(now){
-var dt=Math.min((now-last)/1000,.05);last=now;if(drive)drive(dt);var vy=tp?0:yaw,mv=0;
+tickT();var dt=Math.min((now-last)/1000,.05);last=now;if(drive)drive(dt);var vy=tp?0:yaw,mv=0;
 if(!open){
 var mx=(keys['d']||keys['arrowright']?1:0)-(keys['q']||keys['a']||keys['arrowleft']?1:0)+joy.x,mz=(keys['s']||keys['arrowdown']?1:0)-(keys['z']||keys['w']||keys['arrowup']?1:0)+joy.y,m=Math.hypot(mx,mz);
 if(m>.05&&!DRV){var f=-mz,s=mx,wx=-Math.sin(vy)*f+Math.cos(vy)*s,wz=-Math.cos(vy)*f-Math.sin(vy)*s,rn=m>.7||!!window.__run,k=Math.min(m,1)/m*(rn?9:4.2)*(window.__ps||1)*dt;pl.x+=wx*k;pl.z+=wz*k;ang+=AV(Math.atan2(wx,wz)-ang)*Math.min(1,dt*12);mv=1;}
@@ -2411,7 +2437,6 @@ HS.forEach(function(o){if(Math.abs(o.x-pl.x)<12&&Math.abs(o.z-pl.z)<12)push(o);}
 pl.x=Math.max(-176,Math.min(176,pl.x));pl.z=Math.max(-176,Math.min(176,pl.z));
 near=null;L.forEach(function(l){if(!l.E2&&Math.hypot(pl.x-l.dx,pl.z-l.dz)<5)near=l;});
 eb.style.display=near?'block':'none';if(near)eb.textContent='Entrer · '+near.i+' '+near.n+' (E)';
-S.min+=dt*1.5;
 }else eb.style.display='none';
 hud();
 walk+=(mv-walk)*Math.min(1,dt*10);wt+=dt*10*walk;
