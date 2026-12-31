@@ -1035,7 +1035,7 @@ var VIS=[['🧔','M. Ilunga','Agent de joueurs','Mon attaquant veut signer chez 
 var V=null,nextV=P.t+90;
 function person(){var g=new THREE.Group(),a=new THREE.MeshLambertMaterial({color:'#7a3b3b'}),k=new THREE.MeshLambertMaterial({color:'#8a5a3c'});function add(geo,mt,x,y){var m=new THREE.Mesh(geo,mt);m.position.set(x,y,0);g.add(m);return m;}
 add(new THREE.BoxGeometry(.55,.75,.3),a,0,1.2);add(new THREE.SphereGeometry(.2,12,10),k,0,1.8);g.legs=[add(new THREE.BoxGeometry(.2,.8,.22),a,-.15,.42),add(new THREE.BoxGeometry(.2,.8,.22),a,.15,.42)];return g;}
-function visitor(){var q=IE.r,g=person();g.position.set(q.x,0,q.z-q.d/2+1.5);sc.add(g);V={d:VIS[Math.floor(Math.random()*VIS.length)],g:g,out:0,tx:q.x,tz:q.z-q.d*.15,door:q.z-q.d/2+1};ring();notify('🚪 Visiteur : '+V.d[1]+', '+V.d[2]);}
+function visitor(){var q=IE.r,g=person();g.position.set(q.x,0,q.z+q.d/2-1.5);sc.add(g);V={d:VIS[Math.floor(Math.random()*VIS.length)],g:g,out:0,tx:q.x,tz:q.z-q.d*.15,door:q.z+q.d/2-1};ring();notify('🚪 Visiteur : '+V.d[1]+', '+V.d[2]);}
 var lt=performance.now();
 (function anim(n){var dt=Math.min(.05,(n-lt)/1000);lt=n;if(V){var g=V.g,tx=V.tx,tz=V.out?V.door:V.tz,dx=tx-g.position.x,dz=tz-g.position.z,h=Math.hypot(dx,dz);
 if(h>.1){g.position.x+=dx/h*dt*1.6;g.position.z+=dz/h*dt*1.6;g.rotation.y=Math.atan2(dx,dz);g.position.y=0;g.legs.forEach(function(l,i){l.rotation.x=Math.sin(n/130+i*Math.PI)*.5;l.position.y=.42;});}
@@ -1391,18 +1391,38 @@ for(var i=0;i<f[4];i++)for(var j=0;j<f[5];j++)bx(FM[n++],x0+(i+.5)*xw/f[4],0,z0+
 if(L0){bx(DK,r.x,0,r.z-r.d/2+t+3,Math.min(10,r.w*.4),1.1,2,'#8a5a3a');RG2.position.set(r.x,.14,r.z-r.d/2+t+6);RG2.visible=true;}else{DK.visible=false;RG2.visible=false;}}
 function vis(e,v){if(e.hs!==undefined){var h=e.h,i=e.hs,k=v?1:.001;put(HW,i,h.x,0,h.z,h.w*k,3.2*k,h.d*k,0,h.c);put(HR,i,h.x,3.2,h.z,(h.w+.8)*k,2.4*k,(h.d+.8)*k,0,h.r);fin(HW);fin(HR);}
 else if(e.mdl)e.mdl.visible=v;else e.hide.forEach(function(m){m.visible=v;});}
-// ===== intérieur 3D du bureau (Tour d’affaires) =====
-var BUR=null,burLoad=0,_place=place;
-place=function(e){_place(e);var on=!!(e.l&&e.l.k==='tour');if(BUR)BUR.visible=on;if(!on)return;
-if(BUR){DK.visible=false;FM.forEach(function(m){m.visible=false;});return;}
-if(burLoad||!THREE.GLTFLoader)return;burLoad=1;notify('Chargement du bureau…');
-new THREE.GLTFLoader().load('interieur_demi_niveau.glb',function(gl){var m=gl.scene,r=e.r;m.updateMatrixWorld(true);
-var box=new THREE.Box3().setFromObject(m),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=Math.min((r.w-2*e.t)/sz.x,(r.d-2*e.t)/sz.z);
-m.traverse(function(n){if(!n.isMesh)return;n.frustumCulled=false;var b=new THREE.Box3().setFromObject(n),s=b.getSize(new THREE.Vector3());
-if(b.min.y>box.min.y+sz.y*.75&&s.y<sz.y*.05&&s.x*s.z>sz.x*sz.z*.3)n.visible=false;
-[].concat(n.material).forEach(function(t){if(t.map){t.map.encoding=THREE.LinearEncoding;t.map.needsUpdate=true;}t.metalness=0;t.side=THREE.DoubleSide;});});
-m.position.set(-c.x,-box.min.y,-c.z);var w=new THREE.Group();w.add(m);w.scale.setScalar(k);w.position.set(r.x,.1,r.z);sc.add(w);BUR=w;
-var here=IE&&IE.l&&IE.l.k==='tour';w.visible=!!here;if(here){DK.visible=false;FM.forEach(function(f){f.visible=false;});}},undefined,function(){burLoad=0;notify('Intérieur du bureau introuvable : ajoute interieur_demi_niveau.glb au projet.');});};
+// ===== intérieur 3D du bureau (construit dans le code : rien à télécharger) =====
+var BUR=null,_place=place;
+function buildBur(r){var G=new THREE.Group(),M={};
+function mat(c,ro,me){var k=c+ro+me;return M[k]||(M[k]=new THREE.MeshStandardMaterial({color:c,roughness:ro===undefined?.7:ro,metalness:me||0}));}
+function box(x,y,z,w,h,d,c,ro,me){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,ro,me));m.position.set(x,y,z);G.add(m);return m;}
+function cyl(x,y,z,r1,r2,h,c,ro,me){var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,16),mat(c,ro,me));m.position.set(x,y,z);G.add(m);return m;}
+function chair(x,z,ry,c){var g=new THREE.Group();[[0,.55,0,.8,.14,.8],[0,1.1,-.34,.8,1,.14],[-.42,.8,0,.1,.1,.7],[.42,.8,0,.1,.1,.7]].forEach(function(p){var m=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),mat(c,.5));m.position.set(p[0],p[1],p[2]);g.add(m);});var f=new THREE.Mesh(new THREE.CylinderGeometry(.07,.35,.5,8),mat('#22252c',.4,.6));f.position.y=.25;g.add(f);g.position.set(x,0,z);g.rotation.y=ry;G.add(g);}
+var cv2=document.createElement('canvas');cv2.width=cv2.height=256;var x=cv2.getContext('2d');for(var i=0;i<16;i++){x.fillStyle=['#8a5a35','#95633b','#7f5130','#9c6a41'][i%4];x.fillRect(0,i*16,256,15);x.fillStyle='#5e3a22';x.fillRect((i*71)%256,i*16,2,15);}
+var tx=new THREE.CanvasTexture(cv2);tx.wrapS=tx.wrapT=THREE.RepeatWrapping;tx.repeat.set(4,3);
+var fl=new THREE.Mesh(new THREE.PlaneGeometry(r.w-1.6,r.d-1.6),new THREE.MeshStandardMaterial({map:tx,roughness:.45}));fl.rotation.x=-Math.PI/2;fl.position.y=.1;G.add(fl);
+var wood='#4a2c1a',gold='#c9a23a',black='#15171c';
+// bureau du président
+box(-7.8,.12,-6.6,7,.02,5,'#1d2a4d',.95);box(-7.8,1.05,-7,3.8,.14,1.6,wood,.3);box(-9.4,.55,-7,.2,1,1.4,wood);box(-6.2,.55,-7,.2,1,1.4,wood);box(-7.8,.65,-6.3,3.4,.7,.08,wood);
+box(-7.8,1.55,-7.3,1.1,.65,.07,black,.3);box(-7.8,1.55,-7.26,1,.55,.02,'#3d7bd9',.2);box(-7.8,1.18,-7.3,.1,.2,.1,black);box(-7.8,1.14,-6.8,.8,.04,.3,black);box(-6.7,1.15,-6.8,.55,.04,.4,'#f4f1e8');cyl(-9.2,1.5,-7.2,.2,.3,.25,gold,.3,.7);cyl(-9.2,1.25,-7.2,.04,.04,.3,gold,.3,.7);
+chair(-7.8,-8.1,0,black);chair(-8.8,-5,Math.PI,'#6b3b2a');chair(-6.8,-5,Math.PI,'#6b3b2a');
+// table de réunion
+box(0,1,-6,4.6,.14,2,wood,.25);cyl(-1.4,.5,-6,.15,.4,1,black);cyl(1.4,.5,-6,.15,.4,1,black);[-1.5,0,1.5].forEach(function(v){chair(v,-7.6,0,'#2b3140');chair(v,-4.4,Math.PI,'#2b3140');});
+// ligne fixe et dossiers
+box(7.8,.9,-7,1.6,.12,1.1,wood);box(7.8,.45,-7,.15,.9,.15,black);box(7.8,1.06,-7,.6,.18,.45,black,.3);box(7.8,1.22,-7,.7,.1,.14,black,.3);
+for(var i=0;i<3;i++){box(10.6,1,-1.6+i*1.5,.9,2,1.3,'#8d97a5',.4,.5);box(10.12,1.4,-1.6+i*1.5,.06,.1,.5,black);box(10.12,.7,-1.6+i*1.5,.06,.1,.5,black);}
+// agenda mural
+box(-11.4,1.8,0,.1,1.6,2.6,'#f4f1e8');for(var i=0;i<12;i++)box(-11.33,1.3+Math.floor(i/4)*.45,-.9+(i%4)*.6,.02,.3,.42,i===5?'#c9463d':'#b8c2d1');
+// trophées
+box(-10.6,.6,5,1.2,1.2,3.6,wood,.35);[-1.2,0,1.2].forEach(function(v){cyl(-10.6,1.28,5+v,.18,.25,.14,black);cyl(-10.6,1.55,5+v,.05,.05,.4,gold,.25,.8);cyl(-10.6,1.95,5+v,.34,.1,.45,gold,.25,.8);});
+// salon télé
+box(10.8,1.9,5,.14,1.8,3.2,black,.3);box(10.72,1.9,5,.02,1.6,3,'#2f8f4e',.2);box(10.69,1.9,5,.02,1.6,.06,'#ffffff');box(10.6,.45,5,.8,.7,3.4,wood);
+box(6,.5,5,1.3,.5,3.6,'#3a2a22',.55);box(5.45,1.05,5,.35,.9,3.6,'#3a2a22',.55);[-1.9,1.9].forEach(function(v){box(6,.8,5+v,1.3,.6,.3,'#3a2a22',.55);});box(8.2,.55,5,1,.1,1.8,'#9fc4d6',.1,.3);box(8.2,.28,5,.7,.5,1.4,black);
+// plantes
+[[-10.8,-8.4],[10.8,-8.4],[-10.8,8.2]].forEach(function(p){cyl(p[0],.45,p[1],.45,.32,.9,'#d8d2c4');for(var i=0;i<7;i++){var m=new THREE.Mesh(new THREE.SphereGeometry(.35,8,6),mat('#2f7d46',.9));m.position.set(p[0]+Math.cos(i)*.3,1.15+i*.14,p[1]+Math.sin(i)*.3);G.add(m);}});
+var lamp=new THREE.PointLight('#ffe2b0',.6,22);lamp.position.set(0,5,0);G.add(lamp);
+G.position.set(r.x,0,r.z);sc.add(G);return G;}
+place=function(e){_place(e);var on=!!(e.l&&e.l.k==='tour');if(on){if(!BUR)BUR=buildBur(e.r);DK.visible=false;FM.forEach(function(m){m.visible=false;});}if(BUR)BUR.visible=on;};
 var _vis=vis;vis=function(e,v){_vis(e,v);if(v&&BUR&&e.l&&e.l.k==='tour')BUR.visible=false;};
 IE=null;var inPrev=true; // IE est déclaré tout en haut (visible par la boucle, la météo et les ajouts)
 ext=function(){var e=null;for(var i=0;i<EN.length;i++){var q=EN[i],r=q.r;if(q.l&&q.l.k==='stade')continue;if(Math.abs(pl.x-r.x)<r.w/2-q.t/2&&Math.abs(pl.z-r.z)<r.d/2-q.t/2){e=q;break;}}

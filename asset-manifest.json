@@ -28,7 +28,7 @@
 "generer-manifeste.py": "84ce1e23e796",
 "hospital-1.glb": "38d9b89487ea",
 "index.html": "bb01925d2901",
-"jeu3d.html": "efa1818d0e3d",
+"jeu3d.html": "c8c349e4c72a",
 "lampe_voiture.glb": "7b64e3193bde",
 "lumiere_naturelle.jpg": "711a10683b41",
 "ma_maison.glb": "76c28a1175aa",
@@ -70,8 +70,7 @@
 "textures/PavingStones149_2K-PNG_Roughness.png": "668025c69d7d",
 "voiture_vip1.glb": "98eebad434cd",
 "voiture_vip2.glb": "cde4c53aecd8",
-"voiture_vip2_trafic.glb": "0a443fcad8ba",
-"interieur_demi_niveau.glb": "4d9633341cef"
+"voiture_vip2_trafic.glb": "0a443fcad8ba"
 },
 "version": "49b608c69f"
 }
