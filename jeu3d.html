@@ -953,7 +953,9 @@ openMG();};
 // ===== BUREAU DU PRÉSIDENT : agenda, appels, courrier, crises, réputation =====
 (function(){
 var P=MG.po||(MG.po={t:S.min,rep:50,box:[],ag:[],calls:[],seen:{},next:S.min+40,n:1});
-if(P.t>S.min)S.min=P.t; var last=S.min,cur='box';
+var cur='box';
+// on ne touche pas à l’horloge du jeu : on recale seulement les dates du bureau
+(function(){var d=S.min-P.t;P.t=S.min;P.next+=d;P.ag.forEach(function(r){r.t+=d;});P.box.forEach(function(b){b.t+=d;});for(var k in P.seen)if(k.charAt(0)!=='c')P.seen[k]+=d;})();
 var css=document.createElement('style');css.textContent='#po{position:fixed;inset:0;z-index:70;background:#0f1722;color:#eef;display:none;flex-direction:column;padding:env(safe-area-inset-top,0) 10px 10px;font:15px sans-serif}#po nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0;flex:none}#po button,#pobj{min-height:44px;padding:8px 14px;border:0;border-radius:10px;background:#26364d;color:#fff;font-size:15px}#po button.on{background:#c9a23a;color:#111}#pb{overflow-y:auto;flex:1}.pc{background:#182436;border-radius:12px;padding:12px;margin-bottom:8px}.pc button{margin:8px 6px 0 0}#pobj{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:30;display:none;background:#c9a23a;color:#111;font-weight:bold}';document.head.appendChild(css);
 var po=document.createElement('div');po.id='po';var ob=document.createElement('button');ob.id='pobj';document.body.appendChild(po);document.body.appendChild(ob);
 // [id, canal, expéditeur, texte, choix:[libellé, argent M€, moral, supporters, réputation]]
@@ -975,7 +977,11 @@ function fx(c){var bon=c[4]>0&&P.rep>=70&&c[1]>0?1.2:1;S.club=+(S.club+c[1]*bon)
 var t='Argent '+(c[1]>0?'+':'')+(c[1]*bon).toFixed(2)+' M€ · Moral '+(c[2]>0?'+':'')+c[2]+' · Supporters '+(c[3]>0?'+':'')+c[3]+' · Réputation '+(c[4]>0?'+':'')+c[4];logI('Décision : '+c[0]+' ('+t+')');return t;}
 function spawn(){var ok=EV.filter(function(e){return !(P.seen[e[0]]>P.t-4320)&&!P.box.some(function(b){return b.e===e[0]&&!b.done;});});
 if(!ok.length)return;var e=ok[Math.floor(Math.random()*ok.length)];P.seen[e[0]]=P.t;P.box.unshift({id:P.n++,e:e[0],t:P.t});P.box=P.box.slice(0,30);
-if(e[1]==='call'){ring();P.calls.unshift(hm(P.t)+' · reçu · '+e[2]);notify('📞 Appel : '+e[2]);}else notify('✉️ Courrier : '+e[2]);}
+if(e[1]==='call'){ring();P.calls.unshift(hm(P.t)+' · reçu · '+e[2]);incoming(e);}else notify('✉️ Courrier : '+e[2]);}
+var call=null;
+function endCall(){if(call){clearInterval(call.iv);call.el.remove();call=null;}}
+function incoming(e){var el=document.createElement('div');el.style.cssText='position:fixed;left:8%;right:8%;top:22%;z-index:75;background:#182436;color:#fff;border-radius:14px;padding:16px;text-align:center';el.innerHTML='☎️ Appel entrant<br><b>'+e[2]+'</b><br><button data-c="1" style="min-height:48px;margin:8px;padding:0 16px">Décrocher</button><button data-c="0" style="min-height:48px;margin:8px;padding:0 16px">Refuser</button>';document.body.appendChild(el);call={el:el,iv:setInterval(ring,2500)};
+el.onclick=function(ev){var c=ev.target.dataset.c;if(c===undefined)return;endCall();if(c==='1')openPO('box');else{P.box.forEach(function(b){if(b.e===e[0]&&!b.done)b.done='Appel refusé';});P.rep=cl(P.rep-2);notify('Appel refusé : réputation -2');save();}};}
 var WHO={'Entraîneur':[0,7,0,1],'Joueurs':[0,9,0,0],'Agent':[0,3,0,2],'Sponsor':[.3,0,0,2],'Dirigeants':[0,2,0,3],'Supporters':[0,0,8,1]};
 function btn(a,l){return '<button data-p="'+a+'">'+l+'</button>';}
 function card(h){return '<div class="pc">'+h+'</div>';}
@@ -986,7 +992,7 @@ P.ag.sort(function(a,b){return a.t-b.t;}).forEach(function(r){h+=card('<b>'+r.w+
 if(cur==='tel'){h+=card('Appeler : <br>'+Object.keys(WHO).map(function(k){return btn('call:'+k,'📞 '+k);}).join(''))+card('<b>Historique</b><br>'+(P.calls.slice(0,15).join('<br>')||'Aucun appel'));}
 if(cur==='rep'){h+=card('<h3>Réputation : '+Math.round(P.rep)+'/100</h3>Moral '+Math.round(MG.morale)+' · Supporters '+Math.round(MG.fans)+'<br>Trésorerie '+S.club.toFixed(2)+' M€<br>Bilan '+MG.W+' V · '+MG.D+' N · '+MG.L+' D<p>À partir de 70, les recettes des bonnes décisions sont majorées de 20 %.</p>');}
 if(XT[cur])h+=XT[cur][1]();
-po.innerHTML='<nav>'+Object.keys(XT).map(function(k){return [k,XT[k][0]];}).concat([['box','Courrier'],['tel','Téléphone'],['ag','Agenda'],['rep','Réputation']]).map(function(x){return '<button class="'+(cur===x[0]?'on':'')+'" data-p="tab:'+x[0]+'">'+x[1]+'</button>';}).join('')+btn('x','✕ Fermer')+'</nav><div id="pb">'+h+'</div>';}
+po.innerHTML='<nav>'+Object.keys(XT).map(function(k){return [k,XT[k][0]];}).concat([['box','Courrier'],['tel','Ligne fixe'],['ag','Agenda'],['rep','Réputation']]).map(function(x){return '<button class="'+(cur===x[0]?'on':'')+'" data-p="tab:'+x[0]+'">'+x[1]+'</button>';}).join('')+btn('x','✕ Fermer')+'</nav><div id="pb">'+h+'</div>';}
 function hide(v){['stick','runb','zoom'].forEach(function(i){var e=A(i);if(e)e.style.visibility=v?'hidden':'';});}
 function openPO(t){cur=t;open='po';joy.x=joy.y=0;window.__run=0;hide(1);ob.style.display='none';po.style.display='flex';draw();}
 po.addEventListener('click',function(ev){var el=ev.target.closest('[data-p]');if(!el)return;var a=el.dataset.p.split(':'),k=a[0],id=+a[1],m='',r=P.ag.filter(function(x){return x.id===id;})[0],b=P.box.filter(function(x){return x.id===id;})[0];
@@ -1002,11 +1008,11 @@ if(k==='call'){var day=Math.floor(P.t/1440);P.calls.unshift(hm(P.t)+' · émis �
 if(k==='v'||k==='bt'||k==='ext')m=xact(k,a[1]);
 save();hud();draw(m);});
 // objets du bureau : positions relatives à la pièce
-var SP=[[-.3,-.3,'💻 Ordinateur',function(){window.MGMT.open();}],[.3,-.3,'📞 Téléphone',function(){openPO('tel');}],[.3,0,'📁 Dossiers',function(){openPO('box');}],[-.3,0,'📅 Agenda',function(){openPO('ag');}],[0,-.3,'🤝 Table de réunion',function(){openPO('ag');}],[-.3,.25,'🏆 Trophées',function(){openPO('rep');}],[.3,.25,'📺 Télévision',function(){openPO('act');}]];
+var SP=[[-.3,-.3,'💻 Ordinateur',function(){sit={x:pl.x,z:pl.z};window.MGMT.open();}],[.3,-.3,'☎️ Ligne fixe',function(){openPO('tel');}],[.3,0,'📁 Dossiers',function(){openPO('box');}],[-.3,0,'📅 Agenda',function(){openPO('ag');}],[0,-.3,'🤝 Table de réunion',function(){sit={x:pl.x,z:pl.z};openPO('ag');}],[-.3,.25,'🏆 Trophées',function(){openPO('rep');}],[.3,.25,'📺 Télévision',function(){openPO('act');}]];
 var spot=null;ob.onclick=function(){if(spot)spot[3]();};
-var pb=document.createElement('button');pb.textContent='💼';pb.setAttribute('aria-label','Affaires du président');pb.style.cssText='position:fixed;right:10px;top:38%;z-index:30;width:52px;height:52px;border-radius:50%;border:0;font-size:24px';pb.onclick=function(){openPO('box');};document.body.appendChild(pb);
-setInterval(function(){tick();var d=S.min-last;last=S.min;if(d>0&&d<3000)P.t+=d;
-if(P.t>=P.next){P.next=P.t+120+Math.random()*240;spawn();save();}
+var pb=document.createElement('button');pb.textContent='💼';pb.setAttribute('aria-label','Affaires du président');pb.style.cssText='display:none;position:fixed;right:10px;top:38%;z-index:30;width:52px;height:52px;border-radius:50%;border:0;font-size:24px';pb.onclick=function(){openPO('box');};document.body.appendChild(pb);
+setInterval(function(){tick();P.t=S.min;pb.style.display=!open&&inOffice()?'block':'none';if(call&&!inOffice())endCall();
+if(P.t>=P.next&&inOffice()&&!open&&!call){P.next=P.t+120+Math.random()*240;spawn();save();}
 P.ag.forEach(function(r){if(!r.al&&P.t>=r.t-30){r.al=1;ring();notify('⏰ Rendez-vous : '+r.w+' à '+hm(r.t));}if(P.t>r.t+240){P.ag.splice(P.ag.indexOf(r),1);P.rep=cl(P.rep-3);notify('Rendez-vous manqué : '+r.w);}});
 spot=null;if(!open&&inOffice()){var q=IE.r,best=3;SP.forEach(function(s){var h=Math.hypot(pl.x-(q.x+s[0]*q.w),pl.z-(q.z+s[1]*q.d));if(h<best){best=h;spot=s;}});}
 if(!open&&V&&!V.out&&Math.hypot(pl.x-V.g.position.x,pl.z-V.g.position.z)<3)spot=[0,0,'💬 Parler à '+V.d[1],function(){openPO('vis');}];
