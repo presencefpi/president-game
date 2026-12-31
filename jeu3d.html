@@ -1385,6 +1385,19 @@ for(var i=0;i<f[4];i++)for(var j=0;j<f[5];j++)bx(FM[n++],x0+(i+.5)*xw/f[4],0,z0+
 if(L0){bx(DK,r.x,0,r.z-r.d/2+t+3,Math.min(10,r.w*.4),1.1,2,'#8a5a3a');RG2.position.set(r.x,.14,r.z-r.d/2+t+6);RG2.visible=true;}else{DK.visible=false;RG2.visible=false;}}
 function vis(e,v){if(e.hs!==undefined){var h=e.h,i=e.hs,k=v?1:.001;put(HW,i,h.x,0,h.z,h.w*k,3.2*k,h.d*k,0,h.c);put(HR,i,h.x,3.2,h.z,(h.w+.8)*k,2.4*k,(h.d+.8)*k,0,h.r);fin(HW);fin(HR);}
 else if(e.mdl)e.mdl.visible=v;else e.hide.forEach(function(m){m.visible=v;});}
+// ===== intérieur 3D du bureau (Tour d’affaires) =====
+var BUR=null,burLoad=0,_place=place;
+place=function(e){_place(e);var on=!!(e.l&&e.l.k==='tour');if(BUR)BUR.visible=on;if(!on)return;
+if(BUR){DK.visible=false;FM.forEach(function(m){m.visible=false;});return;}
+if(burLoad||!THREE.GLTFLoader)return;burLoad=1;notify('Chargement du bureau…');
+new THREE.GLTFLoader().load('interieur_demi_niveau.glb',function(gl){var m=gl.scene,r=e.r;m.updateMatrixWorld(true);
+var box=new THREE.Box3().setFromObject(m),sz=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=Math.min((r.w-2*e.t)/sz.x,(r.d-2*e.t)/sz.z);
+m.traverse(function(n){if(!n.isMesh)return;n.frustumCulled=false;var b=new THREE.Box3().setFromObject(n),s=b.getSize(new THREE.Vector3());
+if(b.min.y>box.min.y+sz.y*.75&&s.y<sz.y*.05&&s.x*s.z>sz.x*sz.z*.3)n.visible=false;
+[].concat(n.material).forEach(function(t){if(t.map){t.map.encoding=THREE.LinearEncoding;t.map.needsUpdate=true;}t.metalness=0;t.side=THREE.DoubleSide;});});
+m.position.set(-c.x,-box.min.y,-c.z);var w=new THREE.Group();w.add(m);w.scale.setScalar(k);w.position.set(r.x,.1,r.z);sc.add(w);BUR=w;
+var here=IE&&IE.l&&IE.l.k==='tour';w.visible=!!here;if(here){DK.visible=false;FM.forEach(function(f){f.visible=false;});}},undefined,function(){burLoad=0;notify('Intérieur du bureau introuvable : ajoute interieur_demi_niveau.glb au projet.');});};
+var _vis=vis;vis=function(e,v){_vis(e,v);if(v&&BUR&&e.l&&e.l.k==='tour')BUR.visible=false;};
 IE=null;var inPrev=true; // IE est déclaré tout en haut (visible par la boucle, la météo et les ajouts)
 ext=function(){var e=null;for(var i=0;i<EN.length;i++){var q=EN[i],r=q.r;if(q.l&&q.l.k==='stade')continue;if(Math.abs(pl.x-r.x)<r.w/2-q.t/2&&Math.abs(pl.z-r.z)<r.d/2-q.t/2){e=q;break;}}
 if(e!==IE){if(IE)vis(IE,true);if(e){inPrev=tp;if(!tp)A('cam').onclick();place(e);vis(e,false);IG.visible=true;}else{IG.visible=false;if(!inPrev&&tp)A('cam').onclick();}IE=e;}
